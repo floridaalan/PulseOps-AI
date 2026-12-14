@@ -1,0 +1,258 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Sign in — PulseOps AI</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'primary': '#ADC6FF',
+        'on-primary': '#002E6A',
+        'primary-container': '#4D8EFF',
+        'on-primary-container': '#001C46',
+        'secondary': '#4CD7F6',
+        'on-secondary': '#003640',
+        'secondary-container': '#03B5D3',
+        'on-secondary-container': '#00424E',
+        'tertiary': '#D0BCFF',
+        'on-tertiary': '#3C0091',
+        'tertiary-container': '#A078FF',
+        'on-tertiary-container': '#260062',
+        'error': '#FFB3AD',
+        'on-error': '#68000A',
+        'error-container': '#930013',
+        'on-error-container': '#FFDAD7',
+        'warning': '#FFB95F',
+        'on-warning': '#472A00',
+        'warning-container': '#653E00',
+        'on-warning-container': '#FFDDB8',
+        'success': '#4EDEA3',
+        'on-success': '#003824',
+        'success-container': '#005236',
+        'on-success-container': '#6FFBBE',
+        'background': '#081425',
+        'on-background': '#D8E3FB',
+        'surface': '#081425',
+        'surface-dim': '#081425',
+        'surface-bright': '#2F3A4C',
+        'surface-container-lowest': '#040E1F',
+        'surface-container-low': '#111C2D',
+        'surface-container': '#152031',
+        'surface-container-high': '#1F2A3C',
+        'surface-container-highest': '#2A3548',
+        'on-surface': '#D8E3FB',
+        'surface-variant': '#424754',
+        'on-surface-variant': '#C2C6D6',
+        'outline': '#8C909F',
+        'outline-variant': '#424754',
+        'inverse-surface': '#D8E3FB',
+        'inverse-on-surface': '#263143',
+        'inverse-primary': '#005AC2',
+        'shadow': '#000000',
+        'scrim': '#000000',
+      },
+      borderRadius: {
+        'sm': '4px',
+        'DEFAULT': '6px',
+        'md': '8px',
+        'lg': '12px',
+        'xl': '16px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '12px',
+        'gutter-lg': '16px',
+        'gutter-xl': '24px',
+        'section': '32px',
+        'page-margin': '24px',
+      },
+      fontFamily: {
+        'display': ['"Wix Madefor Display"', 'sans-serif'],
+        'headline': ['"Wix Madefor Display"', 'sans-serif'],
+        'title': ['"Instrument Sans"', 'sans-serif'],
+        'body': ['"Instrument Sans"', 'sans-serif'],
+        'label': ['"Instrument Sans"', 'sans-serif'],
+        'mono': ['"Spline Sans Mono"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['36px', { lineHeight: '42px', letterSpacing: '-0.75px', fontWeight: '600' }],
+        'display-lg-mobile': ['28px', { lineHeight: '34px', letterSpacing: '-0.5px', fontWeight: '600' }],
+        'headline-lg': ['24px', { lineHeight: '30px', letterSpacing: '-0.35px', fontWeight: '600' }],
+        'headline-md': ['20px', { lineHeight: '26px', letterSpacing: '-0.2px', fontWeight: '600' }],
+        'title-lg': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '600' }],
+        'title-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-lg': ['15px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['13px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['13px', { lineHeight: '18px', letterSpacing: '0.1px', fontWeight: '500' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0.2px', fontWeight: '500' }],
+        'label-sm': ['11px', { lineHeight: '14px', letterSpacing: '0.4px', fontWeight: '600' }],
+        'mono-md': ['12px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '400' }],
+        'mono-sm': ['11px', { lineHeight: '16px', letterSpacing: '0px', fontWeight: '400' }],
+      },
+      transitionDuration: {
+        'state-change': '100ms',
+        'surface-enter': '180ms',
+        'surface-exit': '120ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700&amp;family=Spline+Sans+Mono:wght@400;500;600&amp;family=Wix+Madefor+Display:wght@500;600;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }
+    [hidden] { display: none !important; }
+  </style>
+</head>
+<body class="bg-surface text-on-surface font-body antialiased">
+  <main class="min-h-[1024px] flex flex-col items-center justify-center p-page-margin bg-surface" data-stitch-vh="min-h-[1024px]===min-h-screen">
+
+    <div class="w-full max-w-md flex flex-col gap-gutter-xl">
+
+      <!-- Brand Header -->
+      <header class="flex flex-col items-center text-center gap-gutter-sm">
+        <div class="w-11 h-11 rounded-md bg-primary-container text-on-primary-container flex items-center justify-center">
+          <span class="material-symbols-outlined text-[24px]" aria-hidden="true">query_stats</span>
+        </div>
+        <h1 data-design-text-token="headline-lg" class="font-headline text-headline-lg text-on-surface">PulseOps AI</h1>
+        <p data-design-text-token="body-md" class="font-body text-body-md text-on-surface-variant">Enterprise application monitoring &amp; AI incident response</p>
+      </header>
+
+      <!-- Auth Card -->
+      <section aria-label="Authentication" class="rounded-lg bg-surface-container border border-outline-variant p-gutter-xl flex flex-col gap-gutter-lg">
+
+        <!-- Sign In / Create Account Tabs -->
+        <div role="tablist" aria-label="Authentication mode" class="grid grid-cols-2 rounded bg-surface-container-lowest border border-outline-variant p-gutter-xs gap-gutter-xs">
+          <button id="tab-signin" type="button" role="tab" aria-selected="true" onclick="switchAuthTab(&#39;signin&#39;)" class="py-gutter-sm rounded bg-surface-container-high text-primary font-label text-label-lg transition-colors duration-state-change">
+            <span data-design-text-token="label-lg">Sign in</span>
+          </button>
+          <button id="tab-register" type="button" role="tab" aria-selected="false" onclick="switchAuthTab(&#39;register&#39;)" class="py-gutter-sm rounded text-on-surface-variant hover:text-on-surface font-label text-label-lg transition-colors duration-state-change">
+            <span data-design-text-token="label-lg">Create account</span>
+          </button>
+        </div>
+
+        <!-- Sign In Form -->
+        <form id="panel-signin" action="../overview-dashboard/OverviewDashboard.html" class="flex flex-col gap-gutter-md">
+          <label data-component-id="input-field-text" data-component-type="input-field" data-component-variant="text" class="flex flex-col gap-gutter-xs">
+            <span data-design-text-token="label-md" class="font-label text-label-md text-on-surface">Work email</span>
+            <input type="email" required placeholder="elena.vance@acme-cloud.io" class="w-full rounded bg-surface-container-lowest border border-outline-variant px-gutter-md py-gutter-sm font-body text-body-md text-on-surface placeholder:text-outline focus:border-primary focus:ring-1 focus:ring-primary">
+          </label>
+
+          <div class="flex flex-col gap-gutter-xs">
+            <div class="flex items-center justify-between">
+              <label for="signin-password" data-design-text-token="label-md" class="font-label text-label-md text-on-surface">Password</label>
+              <a href="#reset" class="font-label text-label-sm text-primary hover:underline">Forgot password?</a>
+            </div>
+            <div class="relative flex items-center">
+              <input id="signin-password" type="password" required placeholder="••••••••••••" class="w-full rounded bg-surface-container-lowest border border-outline-variant px-gutter-md py-gutter-sm pr-10 font-body text-body-md text-on-surface placeholder:text-outline focus:border-primary focus:ring-1 focus:ring-primary">
+              <button type="button" onclick="togglePw(&#39;signin-password&#39;, this)" aria-label="Show password" class="absolute right-gutter-sm text-outline hover:text-on-surface">
+                <span class="material-symbols-outlined text-[18px]" aria-hidden="true">visibility</span>
+              </button>
+            </div>
+          </div>
+
+          <button type="submit" data-component-id="button-primary" data-component-type="button" data-component-variant="primary" class="w-full inline-flex items-center justify-center gap-gutter-sm px-gutter-lg py-gutter-sm rounded bg-primary text-on-primary font-label text-label-lg hover:bg-primary-container hover:text-on-primary-container transition-colors duration-state-change">
+            <span data-design-text-token="label-lg">Sign in to workspace</span>
+          </button>
+        </form>
+
+        <!-- Registration Form (hidden on load) -->
+        <form id="panel-register" hidden action="../overview-dashboard/OverviewDashboard.html" class="flex flex-col gap-gutter-md">
+          <label data-component-id="input-field-text" data-component-type="input-field" data-component-variant="text" class="flex flex-col gap-gutter-xs">
+            <span data-design-text-token="label-md" class="font-label text-label-md text-on-surface">Full name</span>
+            <input type="text" required placeholder="Elena Vance" class="w-full rounded bg-surface-container-lowest border border-outline-variant px-gutter-md py-gutter-sm font-body text-body-md text-on-surface placeholder:text-outline focus:border-primary focus:ring-1 focus:ring-primary">
+          </label>
+
+          <label data-component-id="input-field-text" data-component-type="input-field" data-component-variant="text" class="flex flex-col gap-gutter-xs">
+            <span data-design-text-token="label-md" class="font-label text-label-md text-on-surface">Work email</span>
+            <input type="email" required placeholder="elena.vance@acme-cloud.io" class="w-full rounded bg-surface-container-lowest border border-outline-variant px-gutter-md py-gutter-sm font-body text-body-md text-on-surface placeholder:text-outline focus:border-primary focus:ring-1 focus:ring-primary">
+          </label>
+
+          <label data-component-id="input-field-text" data-component-type="input-field" data-component-variant="text" class="flex flex-col gap-gutter-xs">
+            <span data-design-text-token="label-md" class="font-label text-label-md text-on-surface">Organization</span>
+            <input type="text" required placeholder="Acme Cloud Engineering" class="w-full rounded bg-surface-container-lowest border border-outline-variant px-gutter-md py-gutter-sm font-body text-body-md text-on-surface placeholder:text-outline focus:border-primary focus:ring-1 focus:ring-primary">
+          </label>
+
+          <label data-component-id="input-field-text" data-component-type="input-field" data-component-variant="text" class="flex flex-col gap-gutter-xs">
+            <span data-design-text-token="label-md" class="font-label text-label-md text-on-surface">Password</span>
+            <input type="password" required placeholder="Minimum 12 characters" class="w-full rounded bg-surface-container-lowest border border-outline-variant px-gutter-md py-gutter-sm font-body text-body-md text-on-surface placeholder:text-outline focus:border-primary focus:ring-1 focus:ring-primary">
+          </label>
+
+          <button type="submit" data-component-id="button-primary" data-component-type="button" data-component-variant="primary" class="w-full inline-flex items-center justify-center gap-gutter-sm px-gutter-lg py-gutter-sm rounded bg-primary text-on-primary font-label text-label-lg hover:bg-primary-container hover:text-on-primary-container transition-colors duration-state-change">
+            <span data-design-text-token="label-lg">Create workspace account</span>
+          </button>
+        </form>
+
+        <!-- Divider -->
+        <div class="flex items-center gap-gutter-md">
+          <div class="flex-1 h-px bg-outline-variant"></div>
+          <span data-design-text-token="label-sm" class="font-label text-label-sm text-outline">OR CONTINUE WITH</span>
+          <div class="flex-1 h-px bg-outline-variant"></div>
+        </div>
+
+        <!-- Enterprise SSO & GitHub -->
+        <div class="grid grid-cols-2 gap-gutter-sm">
+          <a href="../overview-dashboard/OverviewDashboard.html" data-component-id="button-secondary" data-component-type="button" data-component-variant="secondary" class="inline-flex items-center justify-center gap-gutter-sm px-gutter-md py-gutter-sm rounded bg-surface-container-high border border-outline-variant text-on-surface font-label text-label-md hover:bg-surface-container-highest transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-[16px]" aria-hidden="true">shield_lock</span>
+            <span data-design-text-token="label-md">SAML SSO</span>
+          </a>
+          <a href="../overview-dashboard/OverviewDashboard.html" data-component-id="button-secondary" data-component-type="button" data-component-variant="secondary" class="inline-flex items-center justify-center gap-gutter-sm px-gutter-md py-gutter-sm rounded bg-surface-container-high border border-outline-variant text-on-surface font-label text-label-md hover:bg-surface-container-highest transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-[16px]" aria-hidden="true">code</span>
+            <span data-design-text-token="label-md">GitHub</span>
+          </a>
+        </div>
+      </section>
+
+      <!-- Trust Footer -->
+      <footer class="text-center">
+        <p data-design-text-token="mono-sm" class="font-mono text-mono-sm text-outline">SOC 2 Type II · 99.99% Uptime SLA · TLS 1.3 Encrypted</p>
+      </footer>
+
+    </div>
+  </main>
+
+  <script>
+    function switchAuthTab(mode) {
+      const isSignIn = mode === 'signin';
+      document.getElementById('panel-signin').hidden = !isSignIn;
+      document.getElementById('panel-register').hidden = isSignIn;
+      const tIn = document.getElementById('tab-signin');
+      const tReg = document.getElementById('tab-register');
+      tIn.setAttribute('aria-selected', String(isSignIn));
+      tReg.setAttribute('aria-selected', String(!isSignIn));
+      tIn.className = isSignIn
+        ? 'py-gutter-sm rounded bg-surface-container-high text-primary font-label text-label-lg transition-colors duration-state-change'
+        : 'py-gutter-sm rounded text-on-surface-variant hover:text-on-surface font-label text-label-lg transition-colors duration-state-change';
+      tReg.className = !isSignIn
+        ? 'py-gutter-sm rounded bg-surface-container-high text-primary font-label text-label-lg transition-colors duration-state-change'
+        : 'py-gutter-sm rounded text-on-surface-variant hover:text-on-surface font-label text-label-lg transition-colors duration-state-change';
+    }
+
+    function togglePw(id, btn) {
+      const inp = document.getElementById(id);
+      const isPw = inp.type === 'password';
+      inp.type = isPw ? 'text' : 'password';
+      btn.querySelector('span').textContent = isPw ? 'visibility_off' : 'visibility';
+    }
+  </script>
+
+
+</body></html>

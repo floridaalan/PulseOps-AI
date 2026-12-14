@@ -1,0 +1,547 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Incident Management — PulseOps AI</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'primary': '#ADC6FF',
+        'on-primary': '#002E6A',
+        'primary-container': '#4D8EFF',
+        'on-primary-container': '#001C46',
+        'secondary': '#4CD7F6',
+        'on-secondary': '#003640',
+        'secondary-container': '#03B5D3',
+        'on-secondary-container': '#00424E',
+        'tertiary': '#D0BCFF',
+        'on-tertiary': '#3C0091',
+        'tertiary-container': '#A078FF',
+        'on-tertiary-container': '#260062',
+        'error': '#FFB3AD',
+        'on-error': '#68000A',
+        'error-container': '#930013',
+        'on-error-container': '#FFDAD7',
+        'warning': '#FFB95F',
+        'on-warning': '#472A00',
+        'warning-container': '#653E00',
+        'on-warning-container': '#FFDDB8',
+        'success': '#4EDEA3',
+        'on-success': '#003824',
+        'success-container': '#005236',
+        'on-success-container': '#6FFBBE',
+        'background': '#081425',
+        'on-background': '#D8E3FB',
+        'surface': '#081425',
+        'surface-dim': '#081425',
+        'surface-bright': '#2F3A4C',
+        'surface-container-lowest': '#040E1F',
+        'surface-container-low': '#111C2D',
+        'surface-container': '#152031',
+        'surface-container-high': '#1F2A3C',
+        'surface-container-highest': '#2A3548',
+        'on-surface': '#D8E3FB',
+        'surface-variant': '#424754',
+        'on-surface-variant': '#C2C6D6',
+        'outline': '#8C909F',
+        'outline-variant': '#424754',
+        'inverse-surface': '#D8E3FB',
+        'inverse-on-surface': '#263143',
+        'inverse-primary': '#005AC2',
+        'shadow': '#000000',
+        'scrim': '#000000',
+      },
+      borderRadius: {
+        'sm': '4px',
+        'DEFAULT': '6px',
+        'md': '8px',
+        'lg': '12px',
+        'xl': '16px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '12px',
+        'gutter-lg': '16px',
+        'gutter-xl': '24px',
+        'section': '32px',
+        'page-margin': '24px',
+      },
+      fontFamily: {
+        'display': ['"Wix Madefor Display"', 'sans-serif'],
+        'headline': ['"Wix Madefor Display"', 'sans-serif'],
+        'title': ['"Instrument Sans"', 'sans-serif'],
+        'body': ['"Instrument Sans"', 'sans-serif'],
+        'label': ['"Instrument Sans"', 'sans-serif'],
+        'mono': ['"Spline Sans Mono"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['36px', { lineHeight: '42px', letterSpacing: '-0.75px', fontWeight: '600' }],
+        'display-lg-mobile': ['28px', { lineHeight: '34px', letterSpacing: '-0.5px', fontWeight: '600' }],
+        'headline-lg': ['24px', { lineHeight: '30px', letterSpacing: '-0.35px', fontWeight: '600' }],
+        'headline-md': ['20px', { lineHeight: '26px', letterSpacing: '-0.2px', fontWeight: '600' }],
+        'title-lg': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '600' }],
+        'title-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-lg': ['15px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['13px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['13px', { lineHeight: '18px', letterSpacing: '0.1px', fontWeight: '500' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0.2px', fontWeight: '500' }],
+        'label-sm': ['11px', { lineHeight: '14px', letterSpacing: '0.4px', fontWeight: '600' }],
+        'mono-md': ['12px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '400' }],
+        'mono-sm': ['11px', { lineHeight: '16px', letterSpacing: '0px', fontWeight: '400' }],
+      },
+      transitionDuration: {
+        'state-change': '100ms',
+        'surface-enter': '180ms',
+        'surface-exit': '120ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700&amp;family=Spline+Sans+Mono:wght@400;500;600&amp;family=Wix+Madefor+Display:wght@500;600;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }
+    [hidden] { display: none !important; }
+  </style>
+</head>
+<body class="bg-surface text-on-surface font-body antialiased">
+  <div class="min-h-[1024px] flex bg-surface" data-stitch-vh="min-h-[1024px]===min-h-screen">
+
+    <!-- Persistent Left Sidebar -->
+    <aside id="app-sidebar" class="w-60 shrink-0 hidden lg:flex flex-col justify-between bg-surface-container-low border-r border-outline-variant min-h-[1024px] p-gutter-lg" data-stitch-vh="min-h-[1024px]===min-h-screen">
+      <div class="flex flex-col gap-gutter-xl">
+        <div class="flex items-center justify-between gap-gutter-sm px-gutter-sm">
+          <div class="flex items-center gap-gutter-sm">
+            <div class="w-8 h-8 rounded bg-primary-container text-on-primary-container flex items-center justify-center shrink-0">
+              <span class="material-symbols-outlined text-[20px]" aria-hidden="true">query_stats</span>
+            </div>
+            <div class="flex flex-col">
+              <span data-design-text-token="title-md" class="font-title text-title-md text-on-surface">PulseOps AI</span>
+              <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-outline">prod · us-east-1</span>
+            </div>
+          </div>
+        </div>
+
+        <nav aria-label="Main navigation" class="flex flex-col gap-gutter-xs">
+          <a href="../overview-dashboard/OverviewDashboard.html" class="flex items-center justify-between gap-gutter-sm px-gutter-md py-gutter-sm rounded text-on-surface-variant hover:bg-surface-container hover:text-on-surface font-label text-label-lg transition-colors duration-state-change">
+            <span class="flex items-center gap-gutter-sm">
+              <span class="material-symbols-outlined text-[18px]" aria-hidden="true">monitoring</span>
+              <span data-design-text-token="label-lg">Overview</span>
+            </span>
+          </a>
+          <a href="../incident-management/IncidentManagement.html" aria-current="page" class="flex items-center justify-between gap-gutter-sm px-gutter-md py-gutter-sm rounded bg-surface-container-high border border-outline-variant text-primary font-label text-label-lg transition-colors duration-state-change">
+            <span class="flex items-center gap-gutter-sm">
+              <span class="material-symbols-outlined text-[18px]" aria-hidden="true">crisis_alert</span>
+              <span data-design-text-token="label-lg">Incidents</span>
+            </span>
+            <span data-component-id="badge-numeric" data-component-type="badge" data-component-variant="numeric" role="status" class="inline-flex items-center justify-center px-gutter-sm py-gutter-xs rounded-full bg-error-container text-on-error-container font-label text-label-sm tabular-nums">
+              <span data-design-text-token="label-sm">4</span>
+            </span>
+          </a>
+          <a href="../log-explorer/LogExplorer.html" class="flex items-center justify-between gap-gutter-sm px-gutter-md py-gutter-sm rounded text-on-surface-variant hover:bg-surface-container hover:text-on-surface font-label text-label-lg transition-colors duration-state-change">
+            <span class="flex items-center gap-gutter-sm">
+              <span class="material-symbols-outlined text-[18px]" aria-hidden="true">terminal</span>
+              <span data-design-text-token="label-lg">Log Explorer</span>
+            </span>
+          </a>
+          <a href="../ai-incident-analysis/AIIncidentAnalysis.html" class="flex items-center justify-between gap-gutter-sm px-gutter-md py-gutter-sm rounded text-on-surface-variant hover:bg-surface-container hover:text-on-surface font-label text-label-lg transition-colors duration-state-change">
+            <span class="flex items-center gap-gutter-sm">
+              <span class="material-symbols-outlined text-[18px]" aria-hidden="true">auto_awesome</span>
+              <span data-design-text-token="label-lg">AI Analysis</span>
+            </span>
+          </a>
+        </nav>
+      </div>
+
+      <div class="pt-gutter-lg border-t border-outline-variant flex items-center justify-between gap-gutter-sm">
+        <div class="flex items-center gap-gutter-sm min-w-0">
+          <div class="w-8 h-8 rounded-full bg-surface-container-highest border border-outline-variant flex items-center justify-center shrink-0">
+            <span data-design-text-token="label-sm" class="font-label text-label-sm text-primary">EV</span>
+          </div>
+          <div class="flex flex-col min-w-0">
+            <span data-design-text-token="label-md" class="font-label text-label-md text-on-surface truncate">Elena Vance</span>
+            <span data-design-text-token="label-sm" class="font-label text-label-sm text-outline truncate">Staff SRE</span>
+          </div>
+        </div>
+        <a href="../authentication/Authentication.html" aria-label="Sign out" class="inline-flex items-center justify-center w-8 h-8 rounded text-on-surface-variant hover:bg-surface-container hover:text-on-surface transition-colors duration-state-change">
+          <span class="material-symbols-outlined text-[18px]" aria-hidden="true">logout</span>
+        </a>
+      </div>
+    </aside>
+
+    <!-- Main Workspace Column -->
+    <div class="flex-1 flex flex-col min-w-0">
+
+      <!-- Shared Top Header -->
+      <header class="sticky top-0 z-20 bg-surface border-b border-outline-variant px-page-margin py-gutter-md flex items-center justify-between gap-gutter-lg">
+        <div class="flex items-center gap-gutter-md min-w-0">
+          <button type="button" onclick="document.getElementById(&#39;app-sidebar&#39;).classList.toggle(&#39;hidden&#39;); document.getElementById(&#39;app-sidebar&#39;).classList.toggle(&#39;fixed&#39;); document.getElementById(&#39;app-sidebar&#39;).classList.toggle(&#39;z-30&#39;);" aria-label="Toggle navigation" class="lg:hidden inline-flex items-center justify-center w-9 h-9 rounded bg-surface-container border border-outline-variant text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface">
+            <span class="material-symbols-outlined text-[20px]" aria-hidden="true">menu</span>
+          </button>
+          <h1 data-design-text-token="headline-md" class="font-headline text-headline-md text-on-surface">Incident Management</h1>
+        </div>
+
+        <div class="flex items-center gap-gutter-md shrink-0">
+          <div class="hidden sm:flex items-center gap-gutter-sm px-gutter-md py-gutter-xs rounded bg-surface-container border border-outline-variant">
+            <span data-component-id="badge-dot" data-component-type="badge" data-component-variant="dot" role="status" aria-label="Live telemetry" class="inline-block w-2 h-2 rounded-full bg-success"></span>
+            <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-on-surface-variant tabular-nums">Live · 5s</span>
+          </div>
+          <div class="flex items-center gap-gutter-xs px-gutter-md py-gutter-xs rounded bg-surface-container border border-outline-variant text-on-surface-variant">
+            <span class="material-symbols-outlined text-[16px]" aria-hidden="true">schedule</span>
+            <span data-design-text-token="label-md" class="font-label text-label-md">Last 24h</span>
+          </div>
+          <div class="hidden md:flex items-center gap-gutter-xs px-gutter-md py-gutter-xs rounded bg-surface-container border border-outline-variant text-on-surface">
+            <span class="material-symbols-outlined text-[16px] text-primary" aria-hidden="true">dns</span>
+            <span data-design-text-token="label-md" class="font-label text-label-md">Production</span>
+          </div>
+        </div>
+      </header>
+
+      <!-- Main Content -->
+      <main class="flex-1 p-page-margin max-w-7xl w-full mx-auto flex flex-col gap-gutter-lg">
+
+        <!-- Search, Filters & Sorting Toolbar -->
+        <section aria-label="Incident filters" class="rounded-md bg-surface-container border border-outline-variant p-gutter-md flex flex-wrap items-center justify-between gap-gutter-md">
+          <div class="flex flex-wrap items-center gap-gutter-md flex-1 min-w-0">
+            <label data-component-id="input-field-icon" data-component-type="input-field" data-component-variant="with-icon" class="relative flex items-center w-full sm:w-72">
+              <span class="material-symbols-outlined text-[18px] text-outline absolute left-gutter-md pointer-events-none" aria-hidden="true">search</span>
+              <input id="incident-search" type="search" placeholder="Filter by ID, service, or title..." oninput="filterIncidents()" class="w-full rounded bg-surface-container-lowest border border-outline-variant pl-9 pr-gutter-md py-gutter-sm font-body text-body-md text-on-surface placeholder:text-outline focus:border-primary focus:ring-1 focus:ring-primary">
+            </label>
+
+            <!-- Severity Filter -->
+            <div class="flex items-center gap-gutter-xs" role="group" aria-label="Filter by severity">
+              <button type="button" onclick="setSeverityFilter(&#39;All&#39;, this)" class="sev-btn px-gutter-md py-gutter-xs rounded bg-surface-container-high border border-outline-variant text-primary font-label text-label-md">All</button>
+              <button type="button" onclick="setSeverityFilter(&#39;Critical&#39;, this)" class="sev-btn px-gutter-md py-gutter-xs rounded text-on-surface-variant hover:bg-surface-container-high font-label text-label-md">Critical</button>
+              <button type="button" onclick="setSeverityFilter(&#39;High&#39;, this)" class="sev-btn px-gutter-md py-gutter-xs rounded text-on-surface-variant hover:bg-surface-container-high font-label text-label-md">High</button>
+              <button type="button" onclick="setSeverityFilter(&#39;Medium&#39;, this)" class="sev-btn px-gutter-md py-gutter-xs rounded text-on-surface-variant hover:bg-surface-container-high font-label text-label-md">Medium</button>
+              <button type="button" onclick="setSeverityFilter(&#39;Low&#39;, this)" class="sev-btn px-gutter-md py-gutter-xs rounded text-on-surface-variant hover:bg-surface-container-high font-label text-label-md">Low</button>
+            </div>
+          </div>
+
+          <div class="flex items-center gap-gutter-sm">
+            <select id="status-filter" aria-label="Filter by status" onchange="filterIncidents()" class="rounded bg-surface-container-lowest border border-outline-variant px-gutter-md py-gutter-sm font-label text-label-md text-on-surface focus:border-primary focus:ring-1 focus:ring-primary">
+              <option value="All">Status: All</option>
+              <option value="Open">Status: Open</option>
+              <option value="Investigating">Status: Investigating</option>
+              <option value="Resolved">Status: Resolved</option>
+            </select>
+            <select id="sort-select" aria-label="Sort incidents" onchange="sortIncidents()" class="rounded bg-surface-container-lowest border border-outline-variant px-gutter-md py-gutter-sm font-label text-label-md text-on-surface focus:border-primary focus:ring-1 focus:ring-primary">
+              <option value="newest">Sort: Newest first</option>
+              <option value="severity">Sort: Highest severity</option>
+            </select>
+          </div>
+        </section>
+
+        <!-- Master-Detail Grid -->
+        <div class="grid grid-cols-1 xl:grid-cols-12 gap-gutter-lg items-start">
+
+          <!-- Incident List Table (7 cols) -->
+          <section aria-label="Incident queue" class="xl:col-span-7 flex flex-col gap-gutter-md">
+            <div data-component-id="table-interactive" data-component-type="table" data-component-variant="interactive" class="w-full overflow-x-auto rounded-md bg-surface-container border border-outline-variant">
+              <table class="w-full text-left border-collapse">
+                <thead>
+                  <tr class="border-b border-outline-variant bg-surface-container-low">
+                    <th scope="col" class="px-gutter-md py-gutter-md font-label text-label-md text-on-surface-variant"><span data-design-text-token="label-md">ID</span></th>
+                    <th scope="col" class="px-gutter-md py-gutter-md font-label text-label-md text-on-surface-variant"><span data-design-text-token="label-md">Incident</span></th>
+                    <th scope="col" aria-sort="descending" class="px-gutter-md py-gutter-md font-label text-label-md text-primary"><span data-design-text-token="label-md">Severity</span></th>
+                    <th scope="col" class="px-gutter-md py-gutter-md font-label text-label-md text-on-surface-variant"><span data-design-text-token="label-md">Status</span></th>
+                    <th scope="col" class="px-gutter-md py-gutter-md font-label text-label-md text-on-surface-variant"><span data-design-text-token="label-md">Detected</span></th>
+                  </tr>
+                </thead>
+                <tbody id="incident-tbody" class="divide-y divide-outline-variant">
+                  <tr data-id="INC-4821" data-severity="Critical" data-status="Investigating" data-rank="1" data-time="4" onclick="selectIncident(&#39;INC-4821&#39;, this)" class="incident-row bg-surface-container-high cursor-pointer transition-colors duration-state-change">
+                    <td class="px-gutter-md py-gutter-md font-mono text-mono-md text-primary tabular-nums"><span data-design-text-token="mono-md">INC-4821</span></td>
+                    <td class="px-gutter-md py-gutter-md">
+                      <div class="flex flex-col">
+                        <span data-design-text-token="title-md" class="font-title text-title-md text-on-surface">Checkout API 502 Bad Gateway Spike</span>
+                        <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-outline">checkout-api · us-east-1</span>
+                      </div>
+                    </td>
+                    <td class="px-gutter-md py-gutter-md">
+                      <span data-component-id="badge-error" data-component-type="badge" data-component-variant="error" role="status" class="inline-flex items-center gap-gutter-xs px-gutter-sm py-gutter-xs rounded-full bg-error-container text-on-error-container font-label text-label-sm">
+                        <span class="w-1.5 h-1.5 rounded-full bg-error" aria-hidden="true"></span>
+                        <span data-design-text-token="label-sm">Critical</span>
+                      </span>
+                    </td>
+                    <td class="px-gutter-md py-gutter-md">
+                      <span data-component-id="badge-status" data-component-type="badge" data-component-variant="status" role="status" class="inline-flex items-center gap-gutter-xs px-gutter-sm py-gutter-xs rounded-full bg-surface-container-high border border-outline-variant text-on-surface-variant font-label text-label-sm">
+                        <span data-design-text-token="label-sm">Investigating</span>
+                      </span>
+                    </td>
+                    <td class="px-gutter-md py-gutter-md font-mono text-mono-sm text-on-surface-variant tabular-nums"><span data-design-text-token="mono-sm">4m ago</span></td>
+                  </tr>
+
+                  <tr data-id="INC-4819" data-severity="High" data-status="Open" data-rank="2" data-time="28" onclick="selectIncident(&#39;INC-4819&#39;, this)" class="incident-row hover:bg-surface-container-high cursor-pointer transition-colors duration-state-change">
+                    <td class="px-gutter-md py-gutter-md font-mono text-mono-md text-on-surface tabular-nums"><span data-design-text-token="mono-md">INC-4819</span></td>
+                    <td class="px-gutter-md py-gutter-md">
+                      <div class="flex flex-col">
+                        <span data-design-text-token="title-md" class="font-title text-title-md text-on-surface">Stripe Webhook Queue Consumer Lag</span>
+                        <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-outline">billing-worker · us-east-1</span>
+                      </div>
+                    </td>
+                    <td class="px-gutter-md py-gutter-md">
+                      <span data-component-id="badge-warning" data-component-type="badge" data-component-variant="warning" role="status" class="inline-flex items-center gap-gutter-xs px-gutter-sm py-gutter-xs rounded-full bg-warning-container text-on-warning-container font-label text-label-sm">
+                        <span class="w-1.5 h-1.5 rounded-full bg-warning" aria-hidden="true"></span>
+                        <span data-design-text-token="label-sm">High</span>
+                      </span>
+                    </td>
+                    <td class="px-gutter-md py-gutter-md">
+                      <span data-component-id="badge-status" data-component-type="badge" data-component-variant="status" role="status" class="inline-flex items-center gap-gutter-xs px-gutter-sm py-gutter-xs rounded-full bg-surface-container-high border border-outline-variant text-on-surface-variant font-label text-label-sm">
+                        <span data-design-text-token="label-sm">Open</span>
+                      </span>
+                    </td>
+                    <td class="px-gutter-md py-gutter-md font-mono text-mono-sm text-on-surface-variant tabular-nums"><span data-design-text-token="mono-sm">28m ago</span></td>
+                  </tr>
+
+                  <tr data-id="INC-4815" data-severity="Medium" data-status="Open" data-rank="3" data-time="120" onclick="selectIncident(&#39;INC-4815&#39;, this)" class="incident-row hover:bg-surface-container-high cursor-pointer transition-colors duration-state-change">
+                    <td class="px-gutter-md py-gutter-md font-mono text-mono-md text-on-surface tabular-nums"><span data-design-text-token="mono-md">INC-4815</span></td>
+                    <td class="px-gutter-md py-gutter-md">
+                      <div class="flex flex-col">
+                        <span data-design-text-token="title-md" class="font-title text-title-md text-on-surface">Redis Cache Eviction Rate Elevated</span>
+                        <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-outline">search-index · eu-west-1</span>
+                      </div>
+                    </td>
+                    <td class="px-gutter-md py-gutter-md">
+                      <span data-component-id="badge-status" data-component-type="badge" data-component-variant="status" role="status" class="inline-flex items-center gap-gutter-xs px-gutter-sm py-gutter-xs rounded-full bg-surface-container-high border border-outline-variant text-on-surface-variant font-label text-label-sm">
+                        <span class="w-1.5 h-1.5 rounded-full bg-secondary" aria-hidden="true"></span>
+                        <span data-design-text-token="label-sm">Medium</span>
+                      </span>
+                    </td>
+                    <td class="px-gutter-md py-gutter-md">
+                      <span data-component-id="badge-status" data-component-type="badge" data-component-variant="status" role="status" class="inline-flex items-center gap-gutter-xs px-gutter-sm py-gutter-xs rounded-full bg-surface-container-high border border-outline-variant text-on-surface-variant font-label text-label-sm">
+                        <span data-design-text-token="label-sm">Open</span>
+                      </span>
+                    </td>
+                    <td class="px-gutter-md py-gutter-md font-mono text-mono-sm text-on-surface-variant tabular-nums"><span data-design-text-token="mono-sm">2h ago</span></td>
+                  </tr>
+
+                  <tr data-id="INC-4812" data-severity="Low" data-status="Investigating" data-rank="4" data-time="210" onclick="selectIncident(&#39;INC-4812&#39;, this)" class="incident-row hover:bg-surface-container-high cursor-pointer transition-colors duration-state-change">
+                    <td class="px-gutter-md py-gutter-md font-mono text-mono-md text-on-surface tabular-nums"><span data-design-text-token="mono-md">INC-4812</span></td>
+                    <td class="px-gutter-md py-gutter-md">
+                      <div class="flex flex-col">
+                        <span data-design-text-token="title-md" class="font-title text-title-md text-on-surface">S3 Log Archive Sync Retries</span>
+                        <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-outline">notification-svc · us-east-1</span>
+                      </div>
+                    </td>
+                    <td class="px-gutter-md py-gutter-md">
+                      <span data-component-id="badge-status" data-component-type="badge" data-component-variant="status" role="status" class="inline-flex items-center gap-gutter-xs px-gutter-sm py-gutter-xs rounded-full bg-surface-container-high border border-outline-variant text-on-surface-variant font-label text-label-sm">
+                        <span class="w-1.5 h-1.5 rounded-full bg-outline" aria-hidden="true"></span>
+                        <span data-design-text-token="label-sm">Low</span>
+                      </span>
+                    </td>
+                    <td class="px-gutter-md py-gutter-md">
+                      <span data-component-id="badge-status" data-component-type="badge" data-component-variant="status" role="status" class="inline-flex items-center gap-gutter-xs px-gutter-sm py-gutter-xs rounded-full bg-surface-container-high border border-outline-variant text-on-surface-variant font-label text-label-sm">
+                        <span data-design-text-token="label-sm">Investigating</span>
+                      </span>
+                    </td>
+                    <td class="px-gutter-md py-gutter-md font-mono text-mono-sm text-on-surface-variant tabular-nums"><span data-design-text-token="mono-sm">3h ago</span></td>
+                  </tr>
+
+                  <tr data-id="INC-4810" data-severity="Medium" data-status="Resolved" data-rank="3" data-time="300" onclick="selectIncident(&#39;INC-4810&#39;, this)" class="incident-row hover:bg-surface-container-high cursor-pointer transition-colors duration-state-change">
+                    <td class="px-gutter-md py-gutter-md font-mono text-mono-md text-on-surface tabular-nums"><span data-design-text-token="mono-md">INC-4810</span></td>
+                    <td class="px-gutter-md py-gutter-md">
+                      <div class="flex flex-col">
+                        <span data-design-text-token="title-md" class="font-title text-title-md text-on-surface">TLS Certificate Rotation Warning</span>
+                        <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-outline">api-gateway · global</span>
+                      </div>
+                    </td>
+                    <td class="px-gutter-md py-gutter-md">
+                      <span data-component-id="badge-status" data-component-type="badge" data-component-variant="status" role="status" class="inline-flex items-center gap-gutter-xs px-gutter-sm py-gutter-xs rounded-full bg-surface-container-high border border-outline-variant text-on-surface-variant font-label text-label-sm">
+                        <span class="w-1.5 h-1.5 rounded-full bg-secondary" aria-hidden="true"></span>
+                        <span data-design-text-token="label-sm">Medium</span>
+                      </span>
+                    </td>
+                    <td class="px-gutter-md py-gutter-md">
+                      <span data-component-id="badge-success" data-component-type="badge" data-component-variant="success" role="status" class="inline-flex items-center gap-gutter-xs px-gutter-sm py-gutter-xs rounded-full bg-success-container text-on-success-container font-label text-label-sm">
+                        <span class="w-1.5 h-1.5 rounded-full bg-success" aria-hidden="true"></span>
+                        <span data-design-text-token="label-sm">Resolved</span>
+                      </span>
+                    </td>
+                    <td class="px-gutter-md py-gutter-md font-mono text-mono-sm text-on-surface-variant tabular-nums"><span data-design-text-token="mono-sm">5h ago</span></td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </section>
+
+          <!-- Incident Details & Timeline Panel (5 cols) -->
+          <aside aria-label="Incident details and timeline" class="xl:col-span-5 rounded-md bg-surface-container border border-outline-variant p-gutter-lg flex flex-col gap-gutter-lg">
+            <header class="flex flex-col gap-gutter-sm pb-gutter-md border-b border-outline-variant">
+              <div class="flex items-center justify-between gap-gutter-sm">
+                <span id="detail-id" data-design-text-token="mono-md" class="font-mono text-mono-md text-primary tabular-nums">INC-4821</span>
+                <span id="detail-status" data-design-text-token="label-sm" class="font-label text-label-sm px-gutter-sm py-gutter-xs rounded-full bg-error-container text-on-error-container">Critical · Investigating</span>
+              </div>
+              <h2 id="detail-title" data-design-text-token="headline-md" class="font-headline text-headline-md text-on-surface">Checkout API 502 Bad Gateway Spike</h2>
+              <p id="detail-meta" data-design-text-token="body-md" class="font-body text-body-md text-on-surface-variant">Service: checkout-api · Assignee: Elena Vance · Impact: 2,410 failed req/min</p>
+            </header>
+
+            <!-- Action Buttons -->
+            <div class="flex flex-wrap items-center gap-gutter-sm">
+              <a href="../ai-incident-analysis/AIIncidentAnalysis.html" data-component-id="button-with-icon" data-component-type="button" data-component-variant="with-icon" class="inline-flex items-center justify-center gap-gutter-sm px-gutter-lg py-gutter-sm rounded bg-primary text-on-primary font-label text-label-lg hover:bg-primary-container hover:text-on-primary-container transition-colors duration-state-change">
+                <span class="material-symbols-outlined text-[18px]" aria-hidden="true">auto_awesome</span>
+                <span data-design-text-token="label-lg">Open AI analysis</span>
+              </a>
+              <button type="button" data-component-id="button-secondary" data-component-type="button" data-component-variant="secondary" class="inline-flex items-center justify-center gap-gutter-sm px-gutter-lg py-gutter-sm rounded bg-surface-container-high border border-outline-variant text-on-surface font-label text-label-lg hover:bg-surface-container-highest transition-colors duration-state-change">
+                <span data-design-text-token="label-lg">Resolve incident</span>
+              </button>
+            </div>
+
+            <!-- Incident Timeline -->
+            <div class="flex flex-col gap-gutter-md">
+              <h3 data-design-text-token="title-md" class="font-title text-title-md text-on-surface">Incident timeline</h3>
+              <ol id="detail-timeline" class="flex flex-col gap-gutter-md border-l border-outline-variant pl-gutter-lg ml-gutter-xs">
+                <li class="flex flex-col gap-gutter-xs">
+                  <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-primary tabular-nums">12:06:02 UTC</span>
+                  <p data-design-text-token="body-md" class="font-body text-body-md text-on-surface">PulseOps AI correlated 502 spike with deploy <span class="font-mono text-mono-sm text-tertiary">v2.41.0</span> (94% confidence).</p>
+                </li>
+                <li class="flex flex-col gap-gutter-xs">
+                  <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-outline tabular-nums">12:05:15 UTC</span>
+                  <p data-design-text-token="body-md" class="font-body text-body-md text-on-surface-variant">Elena Vance acknowledged incident and started log inspection.</p>
+                </li>
+                <li class="flex flex-col gap-gutter-xs">
+                  <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-outline tabular-nums">12:04:42 UTC</span>
+                  <p data-design-text-token="body-md" class="font-body text-body-md text-on-surface-variant">PagerDuty alert triggered for on-call SRE rotation (#payments-oncall).</p>
+                </li>
+                <li class="flex flex-col gap-gutter-xs">
+                  <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-error tabular-nums">12:04:18 UTC</span>
+                  <p data-design-text-token="body-md" class="font-body text-body-md text-on-surface-variant">Monitor threshold breached: checkout-api 5xx rate exceeded 1.0% for 60s.</p>
+                </li>
+              </ol>
+            </div>
+          </aside>
+
+        </div>
+      </main>
+    </div>
+  </div>
+
+  <script>
+    const incidentDetails = {
+      'INC-4821': {
+        id: 'INC-4821',
+        status: 'Critical · Investigating',
+        title: 'Checkout API 502 Bad Gateway Spike',
+        meta: 'Service: checkout-api · Assignee: Elena Vance · Impact: 2,410 failed req/min',
+        timeline: [
+          ['12:06:02 UTC', 'PulseOps AI correlated 502 spike with deploy v2.41.0 (94% confidence).'],
+          ['12:05:15 UTC', 'Elena Vance acknowledged incident and started log inspection.'],
+          ['12:04:42 UTC', 'PagerDuty alert triggered for on-call SRE rotation (#payments-oncall).'],
+          ['12:04:18 UTC', 'Monitor threshold breached: checkout-api 5xx rate exceeded 1.0% for 60s.']
+        ]
+      },
+      'INC-4819': {
+        id: 'INC-4819',
+        status: 'High · Open',
+        title: 'Stripe Webhook Queue Consumer Lag',
+        meta: 'Service: billing-worker · Assignee: Marcus Chen · Impact: 14,200 queued events',
+        timeline: [
+          ['11:44:10 UTC', 'Consumer group billing-prod-v2 lag exceeded 10,000 messages.'],
+          ['11:40:02 UTC', 'Elevated retry rate observed on invoice.payment_succeeded webhook.']
+        ]
+      },
+      'INC-4815': {
+        id: 'INC-4815',
+        status: 'Medium · Open',
+        title: 'Redis Cache Eviction Rate Elevated',
+        meta: 'Service: search-index · Assignee: Unassigned · Impact: Cache hit ratio dropped to 81.4%',
+        timeline: [
+          ['10:12:30 UTC', 'Redis cluster memory utilization reached 92% maxmemory limit.'],
+          ['10:08:15 UTC', 'Eviction rate climbed above 1,200 keys/sec in eu-west-1.']
+        ]
+      },
+      'INC-4812': {
+        id: 'INC-4812',
+        status: 'Low · Investigating',
+        title: 'S3 Log Archive Sync Retries',
+        meta: 'Service: notification-svc · Assignee: Priya Patel · Impact: Delayed cold-storage export',
+        timeline: [
+          ['09:15:00 UTC', 'S3 PutObject returned intermittent 503 SlowDown responses.']
+        ]
+      },
+      'INC-4810': {
+        id: 'INC-4810',
+        status: 'Medium · Resolved',
+        title: 'TLS Certificate Rotation Warning',
+        meta: 'Service: api-gateway · Assignee: Elena Vance · Resolution: Automated ACME renewal verified',
+        timeline: [
+          ['07:22:18 UTC', 'Incident resolved: Edge ingress certificate renewed for 90 days.'],
+          ['07:05:00 UTC', 'Warning triggered: *.pulseops.io cert expiring in 14 days.']
+        ]
+      }
+    };
+
+    let activeSeverity = 'All';
+
+    function setSeverityFilter(sev, btn) {
+      activeSeverity = sev;
+      document.querySelectorAll('.sev-btn').forEach(b => {
+        b.classList.remove('bg-surface-container-high', 'border', 'border-outline-variant', 'text-primary');
+        b.classList.add('text-on-surface-variant');
+      });
+      btn.classList.add('bg-surface-container-high', 'border', 'border-outline-variant', 'text-primary');
+      btn.classList.remove('text-on-surface-variant');
+      filterIncidents();
+    }
+
+    function filterIncidents() {
+      const q = document.getElementById('incident-search').value.toLowerCase();
+      const status = document.getElementById('status-filter').value;
+      document.querySelectorAll('.incident-row').forEach(row => {
+        const text = row.textContent.toLowerCase();
+        const matchSearch = text.includes(q);
+        const matchSev = activeSeverity === 'All' || row.dataset.severity === activeSeverity;
+        const matchStatus = status === 'All' || row.dataset.status === status;
+        row.hidden = !(matchSearch && matchSev && matchStatus);
+      });
+    }
+
+    function sortIncidents() {
+      const mode = document.getElementById('sort-select').value;
+      const tbody = document.getElementById('incident-tbody');
+      const rows = Array.from(tbody.querySelectorAll('.incident-row'));
+      rows.sort((a, b) => {
+        if (mode === 'severity') return Number(a.dataset.rank) - Number(b.dataset.rank);
+        return Number(a.dataset.time) - Number(b.dataset.time);
+      });
+      rows.forEach(r => tbody.appendChild(r));
+    }
+
+    function selectIncident(id, rowEl) {
+      const d = incidentDetails[id];
+      if (!d) return;
+      document.querySelectorAll('.incident-row').forEach(r => r.classList.remove('bg-surface-container-high'));
+      rowEl.classList.add('bg-surface-container-high');
+      document.getElementById('detail-id').textContent = d.id;
+      document.getElementById('detail-status').textContent = d.status;
+      document.getElementById('detail-title').textContent = d.title;
+      document.getElementById('detail-meta').textContent = d.meta;
+      const tl = document.getElementById('detail-timeline');
+      tl.innerHTML = d.timeline.map(item => `
+        <li class="flex flex-col gap-gutter-xs">
+          <span class="font-mono text-mono-sm text-primary tabular-nums">${item[0]}</span>
+          <p class="font-body text-body-md text-on-surface-variant">${item[1]}</p>
+        </li>
+      `).join('');
+    }
+  </script>
+
+
+</body></html>

@@ -1,0 +1,503 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Log Explorer — PulseOps AI</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'primary': '#ADC6FF',
+        'on-primary': '#002E6A',
+        'primary-container': '#4D8EFF',
+        'on-primary-container': '#001C46',
+        'secondary': '#4CD7F6',
+        'on-secondary': '#003640',
+        'secondary-container': '#03B5D3',
+        'on-secondary-container': '#00424E',
+        'tertiary': '#D0BCFF',
+        'on-tertiary': '#3C0091',
+        'tertiary-container': '#A078FF',
+        'on-tertiary-container': '#260062',
+        'error': '#FFB3AD',
+        'on-error': '#68000A',
+        'error-container': '#930013',
+        'on-error-container': '#FFDAD7',
+        'warning': '#FFB95F',
+        'on-warning': '#472A00',
+        'warning-container': '#653E00',
+        'on-warning-container': '#FFDDB8',
+        'success': '#4EDEA3',
+        'on-success': '#003824',
+        'success-container': '#005236',
+        'on-success-container': '#6FFBBE',
+        'background': '#081425',
+        'on-background': '#D8E3FB',
+        'surface': '#081425',
+        'surface-dim': '#081425',
+        'surface-bright': '#2F3A4C',
+        'surface-container-lowest': '#040E1F',
+        'surface-container-low': '#111C2D',
+        'surface-container': '#152031',
+        'surface-container-high': '#1F2A3C',
+        'surface-container-highest': '#2A3548',
+        'on-surface': '#D8E3FB',
+        'surface-variant': '#424754',
+        'on-surface-variant': '#C2C6D6',
+        'outline': '#8C909F',
+        'outline-variant': '#424754',
+        'inverse-surface': '#D8E3FB',
+        'inverse-on-surface': '#263143',
+        'inverse-primary': '#005AC2',
+        'shadow': '#000000',
+        'scrim': '#000000',
+      },
+      borderRadius: {
+        'sm': '4px',
+        'DEFAULT': '6px',
+        'md': '8px',
+        'lg': '12px',
+        'xl': '16px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '12px',
+        'gutter-lg': '16px',
+        'gutter-xl': '24px',
+        'section': '32px',
+        'page-margin': '24px',
+      },
+      fontFamily: {
+        'display': ['"Wix Madefor Display"', 'sans-serif'],
+        'headline': ['"Wix Madefor Display"', 'sans-serif'],
+        'title': ['"Instrument Sans"', 'sans-serif'],
+        'body': ['"Instrument Sans"', 'sans-serif'],
+        'label': ['"Instrument Sans"', 'sans-serif'],
+        'mono': ['"Spline Sans Mono"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['36px', { lineHeight: '42px', letterSpacing: '-0.75px', fontWeight: '600' }],
+        'display-lg-mobile': ['28px', { lineHeight: '34px', letterSpacing: '-0.5px', fontWeight: '600' }],
+        'headline-lg': ['24px', { lineHeight: '30px', letterSpacing: '-0.35px', fontWeight: '600' }],
+        'headline-md': ['20px', { lineHeight: '26px', letterSpacing: '-0.2px', fontWeight: '600' }],
+        'title-lg': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '600' }],
+        'title-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-lg': ['15px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['13px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['13px', { lineHeight: '18px', letterSpacing: '0.1px', fontWeight: '500' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0.2px', fontWeight: '500' }],
+        'label-sm': ['11px', { lineHeight: '14px', letterSpacing: '0.4px', fontWeight: '600' }],
+        'mono-md': ['12px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '400' }],
+        'mono-sm': ['11px', { lineHeight: '16px', letterSpacing: '0px', fontWeight: '400' }],
+      },
+      transitionDuration: {
+        'state-change': '100ms',
+        'surface-enter': '180ms',
+        'surface-exit': '120ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700&amp;family=Spline+Sans+Mono:wght@400;500;600&amp;family=Wix+Madefor+Display:wght@500;600;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }
+    [hidden] { display: none !important; }
+  </style>
+</head>
+<body class="bg-surface text-on-surface font-body antialiased">
+  <div class="min-h-[1024px] flex bg-surface" data-stitch-vh="min-h-[1024px]===min-h-screen">
+
+    <!-- Persistent Left Sidebar -->
+    <aside id="app-sidebar" class="w-60 shrink-0 hidden lg:flex flex-col justify-between bg-surface-container-low border-r border-outline-variant min-h-[1024px] p-gutter-lg" data-stitch-vh="min-h-[1024px]===min-h-screen">
+      <div class="flex flex-col gap-gutter-xl">
+        <div class="flex items-center justify-between gap-gutter-sm px-gutter-sm">
+          <div class="flex items-center gap-gutter-sm">
+            <div class="w-8 h-8 rounded bg-primary-container text-on-primary-container flex items-center justify-center shrink-0">
+              <span class="material-symbols-outlined text-[20px]" aria-hidden="true">query_stats</span>
+            </div>
+            <div class="flex flex-col">
+              <span data-design-text-token="title-md" class="font-title text-title-md text-on-surface">PulseOps AI</span>
+              <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-outline">prod · us-east-1</span>
+            </div>
+          </div>
+        </div>
+
+        <nav aria-label="Main navigation" class="flex flex-col gap-gutter-xs">
+          <a href="../overview-dashboard/OverviewDashboard.html" class="flex items-center justify-between gap-gutter-sm px-gutter-md py-gutter-sm rounded text-on-surface-variant hover:bg-surface-container hover:text-on-surface font-label text-label-lg transition-colors duration-state-change">
+            <span class="flex items-center gap-gutter-sm">
+              <span class="material-symbols-outlined text-[18px]" aria-hidden="true">monitoring</span>
+              <span data-design-text-token="label-lg">Overview</span>
+            </span>
+          </a>
+          <a href="../incident-management/IncidentManagement.html" class="flex items-center justify-between gap-gutter-sm px-gutter-md py-gutter-sm rounded text-on-surface-variant hover:bg-surface-container hover:text-on-surface font-label text-label-lg transition-colors duration-state-change">
+            <span class="flex items-center gap-gutter-sm">
+              <span class="material-symbols-outlined text-[18px]" aria-hidden="true">crisis_alert</span>
+              <span data-design-text-token="label-lg">Incidents</span>
+            </span>
+            <span data-component-id="badge-numeric" data-component-type="badge" data-component-variant="numeric" role="status" class="inline-flex items-center justify-center px-gutter-sm py-gutter-xs rounded-full bg-error-container text-on-error-container font-label text-label-sm tabular-nums">
+              <span data-design-text-token="label-sm">4</span>
+            </span>
+          </a>
+          <a href="../log-explorer/LogExplorer.html" aria-current="page" class="flex items-center justify-between gap-gutter-sm px-gutter-md py-gutter-sm rounded bg-surface-container-high border border-outline-variant text-primary font-label text-label-lg transition-colors duration-state-change">
+            <span class="flex items-center gap-gutter-sm">
+              <span class="material-symbols-outlined text-[18px]" aria-hidden="true">terminal</span>
+              <span data-design-text-token="label-lg">Log Explorer</span>
+            </span>
+          </a>
+          <a href="../ai-incident-analysis/AIIncidentAnalysis.html" class="flex items-center justify-between gap-gutter-sm px-gutter-md py-gutter-sm rounded text-on-surface-variant hover:bg-surface-container hover:text-on-surface font-label text-label-lg transition-colors duration-state-change">
+            <span class="flex items-center gap-gutter-sm">
+              <span class="material-symbols-outlined text-[18px]" aria-hidden="true">auto_awesome</span>
+              <span data-design-text-token="label-lg">AI Analysis</span>
+            </span>
+          </a>
+        </nav>
+      </div>
+
+      <div class="pt-gutter-lg border-t border-outline-variant flex items-center justify-between gap-gutter-sm">
+        <div class="flex items-center gap-gutter-sm min-w-0">
+          <div class="w-8 h-8 rounded-full bg-surface-container-highest border border-outline-variant flex items-center justify-center shrink-0">
+            <span data-design-text-token="label-sm" class="font-label text-label-sm text-primary">EV</span>
+          </div>
+          <div class="flex flex-col min-w-0">
+            <span data-design-text-token="label-md" class="font-label text-label-md text-on-surface truncate">Elena Vance</span>
+            <span data-design-text-token="label-sm" class="font-label text-label-sm text-outline truncate">Staff SRE</span>
+          </div>
+        </div>
+        <a href="../authentication/Authentication.html" aria-label="Sign out" class="inline-flex items-center justify-center w-8 h-8 rounded text-on-surface-variant hover:bg-surface-container hover:text-on-surface transition-colors duration-state-change">
+          <span class="material-symbols-outlined text-[18px]" aria-hidden="true">logout</span>
+        </a>
+      </div>
+    </aside>
+
+    <!-- Main Workspace Column -->
+    <div class="flex-1 flex flex-col min-w-0">
+
+      <!-- Shared Top Header -->
+      <header class="sticky top-0 z-20 bg-surface border-b border-outline-variant px-page-margin py-gutter-md flex items-center justify-between gap-gutter-lg">
+        <div class="flex items-center gap-gutter-md min-w-0">
+          <button type="button" onclick="document.getElementById(&#39;app-sidebar&#39;).classList.toggle(&#39;hidden&#39;); document.getElementById(&#39;app-sidebar&#39;).classList.toggle(&#39;fixed&#39;); document.getElementById(&#39;app-sidebar&#39;).classList.toggle(&#39;z-30&#39;);" aria-label="Toggle navigation" class="lg:hidden inline-flex items-center justify-center w-9 h-9 rounded bg-surface-container border border-outline-variant text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface">
+            <span class="material-symbols-outlined text-[20px]" aria-hidden="true">menu</span>
+          </button>
+          <h1 data-design-text-token="headline-md" class="font-headline text-headline-md text-on-surface">Log Explorer</h1>
+        </div>
+
+        <div class="flex items-center gap-gutter-md shrink-0">
+          <div class="hidden sm:flex items-center gap-gutter-sm px-gutter-md py-gutter-xs rounded bg-surface-container border border-outline-variant">
+            <span data-component-id="badge-dot" data-component-type="badge" data-component-variant="dot" role="status" aria-label="Live telemetry" class="inline-block w-2 h-2 rounded-full bg-success"></span>
+            <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-on-surface-variant tabular-nums">Live · 5s</span>
+          </div>
+          <div class="flex items-center gap-gutter-xs px-gutter-md py-gutter-xs rounded bg-surface-container border border-outline-variant text-on-surface-variant">
+            <span class="material-symbols-outlined text-[16px]" aria-hidden="true">schedule</span>
+            <span data-design-text-token="label-md" class="font-label text-label-md">Last 24h</span>
+          </div>
+          <div class="hidden md:flex items-center gap-gutter-xs px-gutter-md py-gutter-xs rounded bg-surface-container border border-outline-variant text-on-surface">
+            <span class="material-symbols-outlined text-[16px] text-primary" aria-hidden="true">dns</span>
+            <span data-design-text-token="label-md" class="font-label text-label-md">Production</span>
+          </div>
+        </div>
+      </header>
+
+      <!-- Main Content -->
+      <main class="flex-1 p-page-margin max-w-7xl w-full mx-auto flex flex-col gap-gutter-lg">
+
+        <!-- Log Search & Level Filters -->
+        <section aria-label="Log query and filters" class="rounded-md bg-surface-container border border-outline-variant p-gutter-md flex flex-wrap items-center justify-between gap-gutter-md">
+          <label data-component-id="input-field-icon" data-component-type="input-field" data-component-variant="with-icon" class="relative flex items-center flex-1 min-w-64">
+            <span class="material-symbols-outlined text-[18px] text-outline absolute left-gutter-md pointer-events-none" aria-hidden="true">search</span>
+            <input id="log-search" type="search" placeholder="Search logs (e.g. PoolExhaustedException, checkout-api, trace_id)..." oninput="filterLogs()" class="w-full rounded bg-surface-container-lowest border border-outline-variant pl-9 pr-gutter-md py-gutter-sm font-mono text-mono-md text-on-surface placeholder:text-outline focus:border-primary focus:ring-1 focus:ring-primary">
+          </label>
+
+          <div class="flex flex-wrap items-center gap-gutter-sm">
+            <div class="flex items-center gap-gutter-xs" role="group" aria-label="Filter by log level">
+              <button type="button" onclick="setLevelFilter(&#39;ALL&#39;, this)" class="lvl-btn px-gutter-md py-gutter-xs rounded bg-surface-container-high border border-outline-variant text-primary font-label text-label-md">ALL</button>
+              <button type="button" onclick="setLevelFilter(&#39;ERROR&#39;, this)" class="lvl-btn px-gutter-md py-gutter-xs rounded text-error hover:bg-surface-container-high font-label text-label-md">ERROR</button>
+              <button type="button" onclick="setLevelFilter(&#39;WARN&#39;, this)" class="lvl-btn px-gutter-md py-gutter-xs rounded text-warning hover:bg-surface-container-high font-label text-label-md">WARN</button>
+              <button type="button" onclick="setLevelFilter(&#39;INFO&#39;, this)" class="lvl-btn px-gutter-md py-gutter-xs rounded text-secondary hover:bg-surface-container-high font-label text-label-md">INFO</button>
+            </div>
+            <select id="service-filter" aria-label="Filter by service" onchange="filterLogs()" class="rounded bg-surface-container-lowest border border-outline-variant px-gutter-md py-gutter-sm font-mono text-mono-sm text-on-surface focus:border-primary focus:ring-1 focus:ring-primary">
+              <option value="ALL">service: *</option>
+              <option value="checkout-api">checkout-api</option>
+              <option value="billing-worker">billing-worker</option>
+              <option value="api-gateway">api-gateway</option>
+              <option value="search-index">search-index</option>
+              <option value="auth-service">auth-service</option>
+            </select>
+          </div>
+        </section>
+
+        <!-- Split Stream + Detail Inspector -->
+        <div class="grid grid-cols-1 xl:grid-cols-12 gap-gutter-lg items-start">
+
+          <!-- Log Stream Table (7 cols) -->
+          <section aria-label="Application log stream" class="xl:col-span-7 flex flex-col gap-gutter-sm">
+            <div data-component-id="table-standard" data-component-type="table" data-component-variant="standard" class="w-full overflow-x-auto rounded-md bg-surface-container border border-outline-variant">
+              <table class="w-full text-left border-collapse">
+                <thead>
+                  <tr class="border-b border-outline-variant bg-surface-container-low">
+                    <th scope="col" class="px-gutter-md py-gutter-sm font-label text-label-md text-on-surface-variant"><span data-design-text-token="label-md">Timestamp</span></th>
+                    <th scope="col" class="px-gutter-md py-gutter-sm font-label text-label-md text-on-surface-variant"><span data-design-text-token="label-md">Level</span></th>
+                    <th scope="col" class="px-gutter-md py-gutter-sm font-label text-label-md text-on-surface-variant"><span data-design-text-token="label-md">Service</span></th>
+                    <th scope="col" class="px-gutter-md py-gutter-sm font-label text-label-md text-on-surface-variant"><span data-design-text-token="label-md">Message</span></th>
+                  </tr>
+                </thead>
+                <tbody id="log-tbody" class="divide-y divide-outline-variant">
+                  <tr data-idx="0" data-level="ERROR" data-service="checkout-api" onclick="selectLog(0, this)" class="log-row bg-surface-container-high cursor-pointer transition-colors duration-state-change">
+                    <td class="px-gutter-md py-gutter-sm font-mono text-mono-sm text-outline whitespace-nowrap tabular-nums">12:04:18.412</td>
+                    <td class="px-gutter-md py-gutter-sm">
+                      <span class="px-gutter-sm py-gutter-xs rounded bg-error-container text-on-error-container font-mono text-mono-sm">ERROR</span>
+                    </td>
+                    <td class="px-gutter-md py-gutter-sm font-mono text-mono-sm text-on-surface whitespace-nowrap">checkout-api</td>
+                    <td class="px-gutter-md py-gutter-sm font-mono text-mono-sm text-on-surface">PoolExhaustedException: Timeout waiting for idle PgBouncer connection after 5000ms</td>
+                  </tr>
+
+                  <tr data-idx="1" data-level="ERROR" data-service="api-gateway" onclick="selectLog(1, this)" class="log-row hover:bg-surface-container-high cursor-pointer transition-colors duration-state-change">
+                    <td class="px-gutter-md py-gutter-sm font-mono text-mono-sm text-outline whitespace-nowrap tabular-nums">12:04:17.904</td>
+                    <td class="px-gutter-md py-gutter-sm">
+                      <span class="px-gutter-sm py-gutter-xs rounded bg-error-container text-on-error-container font-mono text-mono-sm">ERROR</span>
+                    </td>
+                    <td class="px-gutter-md py-gutter-sm font-mono text-mono-sm text-on-surface whitespace-nowrap">api-gateway</td>
+                    <td class="px-gutter-md py-gutter-sm font-mono text-mono-sm text-on-surface">upstream prematurely closed connection while reading response header from checkout-api:8080</td>
+                  </tr>
+
+                  <tr data-idx="2" data-level="WARN" data-service="billing-worker" onclick="selectLog(2, this)" class="log-row hover:bg-surface-container-high cursor-pointer transition-colors duration-state-change">
+                    <td class="px-gutter-md py-gutter-sm font-mono text-mono-sm text-outline whitespace-nowrap tabular-nums">12:04:15.118</td>
+                    <td class="px-gutter-md py-gutter-sm">
+                      <span class="px-gutter-sm py-gutter-xs rounded bg-warning-container text-on-warning-container font-mono text-mono-sm">WARN</span>
+                    </td>
+                    <td class="px-gutter-md py-gutter-sm font-mono text-mono-sm text-on-surface whitespace-nowrap">billing-worker</td>
+                    <td class="px-gutter-md py-gutter-sm font-mono text-mono-sm text-on-surface">Consumer lag exceeded threshold: partition=3 lag=4820 offset=991842</td>
+                  </tr>
+
+                  <tr data-idx="3" data-level="INFO" data-service="auth-service" onclick="selectLog(3, this)" class="log-row hover:bg-surface-container-high cursor-pointer transition-colors duration-state-change">
+                    <td class="px-gutter-md py-gutter-sm font-mono text-mono-sm text-outline whitespace-nowrap tabular-nums">12:04:12.640</td>
+                    <td class="px-gutter-md py-gutter-sm">
+                      <span class="px-gutter-sm py-gutter-xs rounded bg-surface-container-highest text-secondary font-mono text-mono-sm">INFO</span>
+                    </td>
+                    <td class="px-gutter-md py-gutter-sm font-mono text-mono-sm text-on-surface whitespace-nowrap">auth-service</td>
+                    <td class="px-gutter-md py-gutter-sm font-mono text-mono-sm text-on-surface-variant">SAML assertion verified for workspace=acme-cloud user=elena.vance@acme-cloud.io</td>
+                  </tr>
+
+                  <tr data-idx="4" data-level="WARN" data-service="search-index" onclick="selectLog(4, this)" class="log-row hover:bg-surface-container-high cursor-pointer transition-colors duration-state-change">
+                    <td class="px-gutter-md py-gutter-sm font-mono text-mono-sm text-outline whitespace-nowrap tabular-nums">12:04:09.205</td>
+                    <td class="px-gutter-md py-gutter-sm">
+                      <span class="px-gutter-sm py-gutter-xs rounded bg-warning-container text-on-warning-container font-mono text-mono-sm">WARN</span>
+                    </td>
+                    <td class="px-gutter-md py-gutter-sm font-mono text-mono-sm text-on-surface whitespace-nowrap">search-index</td>
+                    <td class="px-gutter-md py-gutter-sm font-mono text-mono-sm text-on-surface">Redis memory utilization at 92.1%; LRU eviction triggered for prefix=catalog:v4</td>
+                  </tr>
+
+                  <tr data-idx="5" data-level="INFO" data-service="checkout-api" onclick="selectLog(5, this)" class="log-row hover:bg-surface-container-high cursor-pointer transition-colors duration-state-change">
+                    <td class="px-gutter-md py-gutter-sm font-mono text-mono-sm text-outline whitespace-nowrap tabular-nums">12:04:01.089</td>
+                    <td class="px-gutter-md py-gutter-sm">
+                      <span class="px-gutter-sm py-gutter-xs rounded bg-surface-container-highest text-secondary font-mono text-mono-sm">INFO</span>
+                    </td>
+                    <td class="px-gutter-md py-gutter-sm font-mono text-mono-sm text-on-surface whitespace-nowrap">checkout-api</td>
+                    <td class="px-gutter-md py-gutter-sm font-mono text-mono-sm text-on-surface-variant">Pod checkout-api-7d9f8c4b2-xk9q2 ready on port 8080 (release=v2.41.0)</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </section>
+
+          <!-- Log Detail Inspection Panel (5 cols) -->
+          <aside aria-label="Log detail inspection" class="xl:col-span-5 rounded-md bg-surface-container border border-outline-variant p-gutter-lg flex flex-col gap-gutter-lg">
+            <header class="flex items-center justify-between gap-gutter-sm pb-gutter-md border-b border-outline-variant">
+              <div class="flex flex-col gap-gutter-xs">
+                <span data-design-text-token="label-sm" class="font-label text-label-sm text-outline">LOG DETAIL INSPECTION</span>
+                <h2 id="log-detail-title" data-design-text-token="title-lg" class="font-title text-title-lg text-on-surface">checkout-api · ERROR</h2>
+              </div>
+              <a href="../ai-incident-analysis/AIIncidentAnalysis.html" data-component-id="button-secondary" data-component-type="button" data-component-variant="secondary" class="inline-flex items-center gap-gutter-xs px-gutter-md py-gutter-xs rounded bg-surface-container-high border border-outline-variant text-on-surface font-label text-label-md hover:bg-surface-container-highest transition-colors duration-state-change">
+                <span class="material-symbols-outlined text-[16px]" aria-hidden="true">auto_awesome</span>
+                <span data-design-text-token="label-md">Explain with AI</span>
+              </a>
+            </header>
+
+            <!-- Structured Attributes -->
+            <dl id="log-attrs" class="grid grid-cols-2 gap-gutter-md">
+              <div class="flex flex-col gap-gutter-xs">
+                <dt data-design-text-token="label-sm" class="font-label text-label-sm text-outline">Timestamp (UTC)</dt>
+                <dd data-design-text-token="mono-sm" class="font-mono text-mono-sm text-on-surface tabular-nums">2026-12-13T12:04:18.412Z</dd>
+              </div>
+              <div class="flex flex-col gap-gutter-xs">
+                <dt data-design-text-token="label-sm" class="font-label text-label-sm text-outline">Trace ID</dt>
+                <dd data-design-text-token="mono-sm" class="font-mono text-mono-sm text-primary">tr_9f82c10a4b7e2d11</dd>
+              </div>
+              <div class="flex flex-col gap-gutter-xs">
+                <dt data-design-text-token="label-sm" class="font-label text-label-sm text-outline">Pod</dt>
+                <dd data-design-text-token="mono-sm" class="font-mono text-mono-sm text-on-surface">checkout-api-7d9f8c4b2-xk9q2</dd>
+              </div>
+              <div class="flex flex-col gap-gutter-xs">
+                <dt data-design-text-token="label-sm" class="font-label text-label-sm text-outline">HTTP Status</dt>
+                <dd data-design-text-token="mono-sm" class="font-mono text-mono-sm text-error tabular-nums">502 Bad Gateway</dd>
+              </div>
+            </dl>
+
+            <!-- Raw JSON & Stack Trace -->
+            <div class="flex flex-col gap-gutter-sm">
+              <span data-design-text-token="label-md" class="font-label text-label-md text-on-surface-variant">Structured payload &amp; stack trace</span>
+              <pre id="log-payload" class="rounded bg-surface-container-lowest border border-outline-variant p-gutter-md font-mono text-mono-sm text-on-surface overflow-x-auto leading-relaxed">{
+  &#34;level&#34;: &#34;ERROR&#34;,
+  &#34;service&#34;: &#34;checkout-api&#34;,
+  &#34;release&#34;: &#34;v2.41.0&#34;,
+  &#34;db.pool.active&#34;: 500,
+  &#34;db.pool.max&#34;: 500,
+  &#34;db.pool.wait_ms&#34;: 5000,
+  &#34;error&#34;: &#34;PoolExhaustedException: Timeout waiting for idle object&#34;,
+  &#34;stack&#34;: &#34;at PgBouncerPool.acquire (src/db/pool.ts:142:11)\n  at OrderRepo.createTx (src/orders/repo.ts:88:24)&#34;
+}</pre>
+            </div>
+          </aside>
+
+        </div>
+      </main>
+    </div>
+  </div>
+
+  <script>
+    const logRecords = [
+      {
+        title: 'checkout-api · ERROR',
+        ts: '2026-12-13T12:04:18.412Z',
+        trace: 'tr_9f82c10a4b7e2d11',
+        pod: 'checkout-api-7d9f8c4b2-xk9q2',
+        status: '502 Bad Gateway',
+        payload: `{
+  "level": "ERROR",
+  "service": "checkout-api",
+  "release": "v2.41.0",
+  "db.pool.active": 500,
+  "db.pool.max": 500,
+  "db.pool.wait_ms": 5000,
+  "error": "PoolExhaustedException: Timeout waiting for idle object",
+  "stack": "at PgBouncerPool.acquire (src/db/pool.ts:142:11)\\n  at OrderRepo.createTx (src/orders/repo.ts:88:24)"
+}`
+      },
+      {
+        title: 'api-gateway · ERROR',
+        ts: '2026-12-13T12:04:17.904Z',
+        trace: 'tr_9f82c10a4b7e2d11',
+        pod: 'api-gateway-5c8b9a1f-m2p9z',
+        status: '502 Bad Gateway',
+        payload: `{
+  "level": "ERROR",
+  "service": "api-gateway",
+  "upstream": "checkout-api.prod.svc.cluster.local:8080",
+  "request_uri": "POST /v2/checkout/confirm",
+  "upstream_response_time_ms": 5004
+}`
+      },
+      {
+        title: 'billing-worker · WARN',
+        ts: '2026-12-13T12:04:15.118Z',
+        trace: 'tr_44e19b02c81a09f3',
+        pod: 'billing-worker-6f4a2d9c-9n4lk',
+        status: '202 Queued',
+        payload: `{
+  "level": "WARN",
+  "service": "billing-worker",
+  "kafka.topic": "stripe.webhooks",
+  "kafka.partition": 3,
+  "consumer_lag": 4820
+}`
+      },
+      {
+        title: 'auth-service · INFO',
+        ts: '2026-12-13T12:04:12.640Z',
+        trace: 'tr_11c08d33a90e77b2',
+        pod: 'auth-service-8b2e1c4a-4v7wq',
+        status: '200 OK',
+        payload: `{
+  "level": "INFO",
+  "service": "auth-service",
+  "workspace": "acme-cloud",
+  "auth_method": "saml_sso",
+  "latency_ms": 48
+}`
+      },
+      {
+        title: 'search-index · WARN',
+        ts: '2026-12-13T12:04:09.205Z',
+        trace: 'tr_77a01f55b22c44e9',
+        pod: 'search-index-3a9d7e2b-8k1mn',
+        status: '200 OK',
+        payload: `{
+  "level": "WARN",
+  "service": "search-index",
+  "redis.memory_pct": 92.1,
+  "redis.evictions_per_sec": 1240,
+  "key_prefix": "catalog:v4"
+}`
+      },
+      {
+        title: 'checkout-api · INFO',
+        ts: '2026-12-13T12:04:01.089Z',
+        trace: 'tr_00b91a22c33d44e5',
+        pod: 'checkout-api-7d9f8c4b2-xk9q2',
+        status: '200 OK',
+        payload: `{
+  "level": "INFO",
+  "service": "checkout-api",
+  "release": "v2.41.0",
+  "event": "pod_ready",
+  "port": 8080
+}`
+      }
+    ];
+
+    let activeLevel = 'ALL';
+
+    function setLevelFilter(lvl, btn) {
+      activeLevel = lvl;
+      document.querySelectorAll('.lvl-btn').forEach(b => {
+        b.classList.remove('bg-surface-container-high', 'border', 'border-outline-variant');
+      });
+      btn.classList.add('bg-surface-container-high', 'border', 'border-outline-variant');
+      filterLogs();
+    }
+
+    function filterLogs() {
+      const q = document.getElementById('log-search').value.toLowerCase();
+      const svc = document.getElementById('service-filter').value;
+      document.querySelectorAll('.log-row').forEach(row => {
+        const matchQ = row.textContent.toLowerCase().includes(q);
+        const matchLvl = activeLevel === 'ALL' || row.dataset.level === activeLevel;
+        const matchSvc = svc === 'ALL' || row.dataset.service === svc;
+        row.hidden = !(matchQ && matchLvl && matchSvc);
+      });
+    }
+
+    function selectLog(idx, rowEl) {
+      const rec = logRecords[idx];
+      if (!rec) return;
+      document.querySelectorAll('.log-row').forEach(r => r.classList.remove('bg-surface-container-high'));
+      rowEl.classList.add('bg-surface-container-high');
+      document.getElementById('log-detail-title').textContent = rec.title;
+      const dds = document.querySelectorAll('#log-attrs dd');
+      dds[0].textContent = rec.ts;
+      dds[1].textContent = rec.trace;
+      dds[2].textContent = rec.pod;
+      dds[3].textContent = rec.status;
+      document.getElementById('log-payload').textContent = rec.payload;
+    }
+  </script>
+
+
+</body></html>

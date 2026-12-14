@@ -1,0 +1,5 @@
+pulseops:
+  demo:
+    enabled: ${PULSEOPS_DEMO_ENABLED:false}
+  auth:
+    cookie-secure: ${PULSEOPS_COOKIE_SECURE:true}

@@ -1,0 +1,3 @@
+pulseops:
+  demo:
+    enabled: ${PULSEOPS_DEMO_ENABLED:true}
