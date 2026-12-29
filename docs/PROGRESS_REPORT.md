@@ -92,3 +92,68 @@ $rows|Where-Object ids|ForEach-Object {$_.artifact.Split(':')[1]+' '+$_.version+
 ## Handoff
 
 Local changes only, unstaged. No commit or push. Obtain approval before publishing. Prioritize a supported Spring maintenance path (enterprise 3.5 or separately authorized major migration), confirm residual applicability and monitor JJWT. For Phase 2B, evaluate a compatible jsdom / parse5 fix against the project's Node version, then rerun clean installation, tests, lint, build and both audits. Keep Phase 2 sign-off pending.
+
+## Phase 2B — Frontend dependency security remediation
+
+**READY FOR REVIEW · 2026-12-29** on `development/phase-2-finalization` at `ff5b9207c55de8654ad0abaa3640bc23de172cbf`. The supplied Phase 2B order follows the Phase 2A work recorded above. Overall security sign-off remains pending.
+
+### Finding and decision
+
+The development path was frontend → jsdom 25.0.1 → parse5 7.3.0 → entities 6.0.1. Vitest 4.1.12 shares the same jsdom via an optional peer. npm counted the vulnerable parser and its parent separately. [GHSA-wp8c-jm64-5g84 / CVE-2026-133245](https://github.com/advisories/GHSA-wp8c-jm64-5g84) describes a high-severity denial of service on malformed surrogate input in parse5 >=7.0.0 and <8.1.1. npm flagged jsdom 20.0.0 through 27.0.0 through that dependency. No additional findings appeared. Neither package was in the production audit.
+
+| Dependency | Baseline | Final | Reason |
+| --- | --- | --- | --- |
+| jsdom | 25.0.1 | 25.0.1 | Retain current DOM environment |
+| parse5 | 7.3.0 | 8.1.1 | [First patched release](https://github.com/inikulin/parse5/releases/tag/v8.1.1) |
+| entities | 6.0.1 | 9.0.0 | Required by [parse5 8.1.1](https://registry.npmjs.org/parse5/8.1.1) |
+
+Registry review found no compatible 25.x patch or minor that accepts 8.x. jsdom 26.1.0 and 27.0.0 also select 7.x. [27.0.1](https://github.com/jsdom/jsdom/releases/tag/27.0.1) accepts 8.x but crossing two major jsdom releases would also change the [selector engine, event behavior and virtual console](https://github.com/jsdom/jsdom/releases/tag/27.0.0). npm's proposed 29.1.1 jump would be broader still.
+
+Applied only a nested override for parse5 under `jsdom@^25.0.1` in `frontend/package.json`. npm regenerated `frontend/package-lock.json`. This report is the third changed file. No production code, test, configuration outside the manifest, Docker or backend changes.
+
+**Compatibility boundary.** The pin exceeds [jsdom 25's declared ^7.1.2 range](https://registry.npmjs.org/jsdom/25.0.1). Compared the installed parser and HTML serializer calls against upstream jsdom 27.0.1 using its npm gitHead. The HTML parser integration was unchanged and the serializer differences affected the XML fallback. The newer parent uses the same CommonJS calls with ESM parse5 8. Node 22.13.1 supports this interop and satisfies entities >=20.19.0. Use Node 22.12+ on the 22 line. Earlier Node environments were not validated. Direct Node assertions for JSDOM document parsing, fragments, innerHTML and outerHTML passed (exit 0). This is project-level evidence, not a support guarantee from jsdom 25. Vitest accepts jsdom * and Vite 6.4.6. Testing Library React 16.3.3 accepts React 18 and DOM 10. No peer failures or framework changes.
+
+### Verification evidence
+
+PowerShell with Node v22.13.1 and npm 10.9.2. Numeric entries are exit codes captured after each command from frontend. The test script is `vitest run`. Sanitized JSON summaries were kept in temporary directories outside Git.
+
+| Command | Before | After | Evidence |
+| --- | ---: | ---: | --- |
+| `npm.cmd ci` | 0 | 0 | 369 packages installed both times |
+| `npm.cmd ls --all` | — | 0 | Valid tree |
+| `npm.cmd ls jsdom parse5 --all` | 0 | 0 | Single deduplicated jsdom, patched child |
+| `npm.cmd explain jsdom` | 0 | 0 | Direct dev dependency |
+| `npm.cmd explain parse5` | 0 | 0 | jsdom child, final override |
+| `npm.cmd test` | 0 | 0 | 20/20 in six files both times, zero skips |
+| `npm.cmd run lint` | 0 | 0 | ESLint passed |
+| `npm.cmd run build` | 0 | 0 | Vite production build passed |
+| `npm.cmd audit` | 1 | 0 | Two high → zero |
+| `npm.cmd audit --json` | 1 | 0 | High 2 → 0, all other severities zero |
+| `npm.cmd audit --omit=dev` | 0 | 0 | Zero → zero |
+| `npm.cmd audit --omit=dev --json` | 0 | 0 | All severities zero |
+| `npm.cmd ls jsdom parse5 entities --all` | — | 0 | Confirmed final chain |
+
+`npm.cmd pkg set "overrides.jsdom@25.parse5=8.1.1"` exited 0. Two `npm.cmd install --package-lock-only` attempts exited 1 with EOVERRIDE because the selector differed from the direct dependency range. Matching it exactly in the manifest resolved the conflict. The same lock generation command exited 0. No manual lock edits or forced fixes.
+
+### Backend and HTTP verification
+
+- `java -version`, `mvn.cmd -version` and `docker info --format "{{.ServerVersion}}"` each exited 0 with Java 21, Maven 3.9.16 and Docker 29.8.2. From backend, `mvn.cmd -B -ntp clean verify` exited 0. All 19 tests passed with zero errors, failures or skips, including MySqlMigrationIntegrationTests (1/1 on Docker MySQL 8.4). Flyway still warns about its tested range through 8.1.
+- From root, `mvn.cmd -B -ntp -f backend/pom.xml dependency:build-classpath "-Dmdep.outputFile=$cp"` exited 0 with $cp pointing to a temporary classpath file. Used the documented test profile and an isolated H2 database. Reproduction commands below assume free ports, Java 21 and the same temporary classpath file. Run the two servers in separate terminals.
+
+```powershell
+# backend/
+$env:CLASSPATH = "target/classes;" + (Get-Content $cp -Raw).Trim()
+java.exe com.pulseops.PulseOpsApplication --spring.profiles.active=test '--spring.datasource.url=jdbc:h2:mem:pulse2b;MODE=MySQL;DATABASE_TO_LOWER=TRUE;DB_CLOSE_DELAY=-1' --spring.datasource.driver-class-name=org.h2.Driver --server.address=127.0.0.1 --server.port=8080
+# frontend/
+node.exe node_modules/vite/bin/vite.js --host 127.0.0.1 --port 5173 --strictPort
+```
+
+HTTP harness exited 0. PowerShell GETs on 127.0.0.1 returned actuator health UP on 8080 and frontend / HTTP 200 on 5173. Both direct and proxied GET /api/v1/system/status returned 200, setupRequired true and registrationEnabled false. Anonymous /api/v1/auth/me and /api/v1/users returned 401 on both ports. Only these two temporary processes were stopped in finally. No administrator or persistent data created. No browser E2E or production database smoke test.
+
+### Integrity and handoff
+
+Preflight ran `git branch --show-current`, `git status --short --branch`, `git rev-parse HEAD`, `git fetch origin`, `git rev-list --left-right --count HEAD...origin/development/phase-2-finalization`, `git merge-base --is-ancestor ff5b9207c55de8654ad0abaa3640bc23de172cbf HEAD`, `node --version` and `npm.cmd --version` successfully. Branch synchronized 0/0. Only the local npm configuration was untracked.
+
+Final checks used `git status --short --branch`, `git diff --stat`, `git diff --check`, `git diff -- frontend/package.json frontend/package-lock.json`, `git diff --name-only` and `git diff --cached --name-only`. Three intended unstaged modifications, no staged files. Only line-ending conversion warnings. No generated output, credentials or audit evidence in the diff. Local main, origin/main and remote main stayed at `257642189e9a18884734ddb1224e0c0e907dc0c9`. The untracked frontend/.npmrc SHA-256 matched preflight. No commit or push.
+
+Review the scoped pin and approve publication separately. Track removal when a parent with native patched-parser support is approved. Next, reassess the ten Phase 2A backend advisory matches and Spring support options. This work did not resolve or re-audit those backend matches.
