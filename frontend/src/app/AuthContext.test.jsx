@@ -97,6 +97,37 @@ describe('AuthProvider', () => {
     expect(result.current.workspace.name).toBe('PulseOps AI');
   });
 
+  it('exposes system-status failures instead of silently appearing unauthenticated', async () => {
+    systemMocks.getSystemStatus.mockRejectedValue(new Error('API unavailable'));
+
+    const { result } = renderHook(() => useAuth(), {
+      wrapper,
+    });
+
+    await waitFor(() => expect(result.current.isLoading).toBe(false));
+
+    expect(result.current.initializationError.message).toBe('API unavailable');
+    expect(result.current.isAuthenticated).toBe(false);
+  });
+
+  it('exposes unexpected session-restoration failures while treating unauthorized refresh as signed out', async () => {
+    systemMocks.getSystemStatus.mockResolvedValue({
+      setupRequired: false,
+      registrationEnabled: false,
+    });
+    authMocks.refreshSessionPayload.mockRejectedValue(
+      Object.assign(new Error('API unavailable'), { status: 503 }),
+    );
+
+    const { result } = renderHook(() => useAuth(), {
+      wrapper,
+    });
+
+    await waitFor(() => expect(result.current.isLoading).toBe(false));
+
+    expect(result.current.initializationError.message).toBe('API unavailable');
+  });
+
   it('stores setup response state and login state', async () => {
     systemMocks.getSystemStatus.mockResolvedValue({
       setupRequired: true,

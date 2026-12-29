@@ -1,5 +1,6 @@
 package com.pulseops.identity;
 
+import static org.assertj.core.api.Assertions.assertThat;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.patch;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
@@ -8,19 +9,29 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
+import com.pulseops.identity.domain.Role;
+import com.pulseops.identity.domain.UserStatus;
 import com.pulseops.identity.dto.CreateUserRequest;
 import com.pulseops.identity.dto.LoginRequest;
 import com.pulseops.identity.dto.SetupAdminRequest;
-import com.pulseops.identity.domain.Role;
+import com.pulseops.identity.dto.UpdateUserRequest;
 import com.pulseops.identity.repository.RefreshTokenRepository;
 import com.pulseops.identity.repository.UserRepository;
 import com.pulseops.identity.service.AuthService;
 import com.pulseops.identity.service.AuthSessionService;
 import com.pulseops.identity.service.SetupService;
 import com.pulseops.identity.service.UserManagementService;
+import com.pulseops.shared.exception.ConflictException;
 import com.pulseops.workspace.domain.WorkspaceSettings;
 import com.pulseops.workspace.repository.WorkspaceSettingsRepository;
 import java.time.Instant;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.UUID;
+import java.util.concurrent.CountDownLatch;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
+import java.util.concurrent.Future;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -191,5 +202,57 @@ class UserManagementRbacIntegrationTests {
                     """))
             .andExpect(status().isOk())
             .andExpect(jsonPath("$.role").value("ENGINEER"));
+    }
+
+    @Test
+    void concurrentAdminChangesCannotRemoveEveryActiveAdministrator() throws Exception {
+        var secondAdmin = userManagementService.createUser(new CreateUserRequest(
+            "Second Admin",
+            "admin2@pulseops.io",
+            "SecondAdminPass!123",
+            Role.ADMIN
+        ));
+        UUID firstAdminId = UUID.fromString(adminId);
+
+        int threads = 2;
+        ExecutorService executor = Executors.newFixedThreadPool(threads);
+        CountDownLatch ready = new CountDownLatch(threads);
+        CountDownLatch start = new CountDownLatch(1);
+        List<Future<Boolean>> futures = new ArrayList<>();
+
+        try {
+            for (UUID targetId : List.of(firstAdminId, secondAdmin.id())) {
+                futures.add(executor.submit(() -> {
+                    ready.countDown();
+                    start.await();
+                    try {
+                        userManagementService.updateUser(
+                            targetId,
+                            new UpdateUserRequest(Role.ENGINEER, null)
+                        );
+                        return true;
+                    } catch (ConflictException ex) {
+                        return false;
+                    }
+                }));
+            }
+
+            ready.await();
+            start.countDown();
+
+            int successfulChanges = 0;
+            for (Future<Boolean> future : futures) {
+                if (Boolean.TRUE.equals(future.get())) {
+                    successfulChanges++;
+                }
+            }
+
+            assertThat(successfulChanges).isEqualTo(1);
+            assertThat(
+                userRepository.countByRoleAndStatus(Role.ADMIN, UserStatus.ACTIVE)
+            ).isEqualTo(1);
+        } finally {
+            executor.shutdownNow();
+        }
     }
 }

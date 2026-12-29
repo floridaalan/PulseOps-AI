@@ -129,6 +129,10 @@ async function request(path, options = {}, allowRefresh = true) {
     return request(path, options, false);
   }
 
+  if (response.status === 401 && !allowRefresh) {
+    clearSession();
+  }
+
   throw await buildProblemError(response);
 }
 

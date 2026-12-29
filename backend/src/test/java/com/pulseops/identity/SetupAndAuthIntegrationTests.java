@@ -16,9 +16,11 @@ import com.pulseops.identity.domain.User;
 import com.pulseops.identity.dto.SetupAdminRequest;
 import com.pulseops.identity.repository.RefreshTokenRepository;
 import com.pulseops.identity.repository.UserRepository;
+import com.pulseops.identity.service.AuthService;
 import com.pulseops.identity.service.AuthSessionService;
 import com.pulseops.identity.service.SetupService;
 import com.pulseops.shared.exception.ConflictException;
+import com.pulseops.shared.exception.UnauthorizedException;
 import com.pulseops.workspace.domain.WorkspaceSettings;
 import com.pulseops.workspace.repository.WorkspaceSettingsRepository;
 import jakarta.servlet.http.Cookie;
@@ -63,6 +65,9 @@ class SetupAndAuthIntegrationTests {
 
     @Autowired
     private SetupService setupService;
+
+    @Autowired
+    private AuthService authService;
 
     @BeforeEach
     void resetDatabaseState() {
@@ -262,6 +267,50 @@ class SetupAndAuthIntegrationTests {
         mockMvc.perform(post("/api/v1/auth/refresh")
                 .cookie(secondCookie))
             .andExpect(status().isUnauthorized());
+    }
+
+    @Test
+    void concurrentRefreshRequestsAllowOnlyOneRotationAndRevokeReplaySession() throws Exception {
+        AuthSessionService.SessionBundle initialSession = completeSetup();
+        String refreshToken = initialSession.refreshCookie().getValue();
+
+        int threads = 2;
+        ExecutorService executor = Executors.newFixedThreadPool(threads);
+        CountDownLatch ready = new CountDownLatch(threads);
+        CountDownLatch start = new CountDownLatch(1);
+        List<Future<Boolean>> futures = new ArrayList<>();
+
+        try {
+            for (int i = 0; i < threads; i++) {
+                futures.add(executor.submit(() -> {
+                    ready.countDown();
+                    start.await();
+                    try {
+                        authService.refresh(refreshToken);
+                        return true;
+                    } catch (UnauthorizedException ex) {
+                        return false;
+                    }
+                }));
+            }
+
+            ready.await();
+            start.countDown();
+
+            int successes = 0;
+            for (Future<Boolean> future : futures) {
+                if (Boolean.TRUE.equals(future.get())) {
+                    successes++;
+                }
+            }
+
+            assertThat(successes).isEqualTo(1);
+            assertThat(refreshTokenRepository.findAll())
+                .hasSize(2)
+                .allMatch(token -> token.getRevokedAt() != null);
+        } finally {
+            executor.shutdownNow();
+        }
     }
 
     @Test

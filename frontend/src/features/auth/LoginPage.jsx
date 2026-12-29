@@ -10,7 +10,7 @@ const inputClassName =
   'w-full rounded bg-surface-container-lowest border border-outline-variant px-gutter-md py-gutter-sm font-body text-body-md text-on-surface placeholder:text-outline focus:border-primary focus:ring-1 focus:ring-primary';
 
 export function LoginPage() {
-  const { login, register, systemStatus } = useAuth();
+  const { login, register, systemStatus, initializationError } = useAuth();
   const navigate = useNavigate();
   const location = useLocation();
   const [mode, setMode] = useState('signin');
@@ -95,7 +95,7 @@ export function LoginPage() {
       )}
 
       <form onSubmit={handleSubmit} className="flex flex-col gap-gutter-md">
-        <AuthErrorAlert error={error} />
+        <AuthErrorAlert error={error || initializationError} />
 
         {mode === 'register' && (
           <InputField label="Full name" id="register-full-name" error={fieldError('fullName')}>

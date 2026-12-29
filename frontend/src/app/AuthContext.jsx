@@ -18,6 +18,7 @@ import { AuthContext } from './authContext';
 
 export function AuthProvider({ children }) {
   const [systemStatus, setSystemStatus] = useState(null);
+  const [initializationError, setInitializationError] = useState(null);
   const [user, setUser] = useState(null);
   const [workspace, setWorkspace] = useState(null);
   const [isLoading, setIsLoading] = useState(true);
@@ -30,6 +31,7 @@ export function AuthProvider({ children }) {
 
   const initializeSession = useCallback(async () => {
     setIsLoading(true);
+    setInitializationError(null);
     try {
       const status = await getSystemStatus();
       setSystemStatus(status);
@@ -40,12 +42,16 @@ export function AuthProvider({ children }) {
           const session = await getMe();
           setUser(session.user);
           setWorkspace(session.workspace);
-        } catch {
+        } catch (error) {
           clearAuthenticatedState();
+          if (error.status !== 401) {
+            setInitializationError(error);
+          }
         }
       }
-    } catch {
+    } catch (error) {
       setSystemStatus(null);
+      setInitializationError(error);
       clearAuthenticatedState();
     } finally {
       setIsLoading(false);
@@ -105,6 +111,7 @@ export function AuthProvider({ children }) {
 
   const value = useMemo(() => ({
     systemStatus,
+    initializationError,
     user,
     workspace,
     isAuthenticated: Boolean(user),
@@ -116,6 +123,7 @@ export function AuthProvider({ children }) {
     refreshStatus: initializeSession,
   }), [
     systemStatus,
+    initializationError,
     user,
     workspace,
     isLoading,

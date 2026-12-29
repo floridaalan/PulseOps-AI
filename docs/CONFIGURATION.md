@@ -14,7 +14,7 @@
 | :--- | :--- | :--- |
 | `dev` | Local IDE development | Verbose SQL/debug logging, permissive localhost CORS (`http://localhost:5173`), Demo Mode enabled by default unless overridden |
 | `demo` | Evaluation / portfolio / quickstart | Activates `DemoDataSeeder` & simulated periodic metric/log activity; works with zero external integrations |
-| `prod` | Self-hosted production | Strict CORS origins, `show-details=when_authorized`, Demo Mode disabled by default, requires explicit `JWT_SECRET` and `DB_PASSWORD` (fails fast if missing) |
+| `prod` | Self-hosted production | Strict CORS origins, `show-details=when_authorized`, Demo Mode disabled by default, requires explicit `JWT_SECRET` and non-placeholder `DB_PASSWORD`, and requires `PULSEOPS_COOKIE_SECURE=true` (fails fast otherwise) |
 | `test` | JUnit / Testcontainers CI runs | In-memory H2 MySQL compatibility mode (Phase 1) / Testcontainers MySQL 8.4 (Phase 2+), deterministic JWT test secret, external integrations mocked/disabled |
 
 ---
@@ -40,7 +40,7 @@
 | `JWT_ACCESS_TTL_SECONDS` | No | `900` (15m) | Short-lived access token lifetime |
 | `JWT_REFRESH_TTL_SECONDS` | No | `604800` (7d) | Rotating refresh token lifetime |
 | `PULSEOPS_REGISTRATION_ENABLED` | No | `false` | Controls whether `/api/v1/auth/register` is enabled |
-| `PULSEOPS_COOKIE_SECURE` | No | `true` (`prod`), `false` (`dev`) | Sets `Secure` attribute on refresh cookie (requires HTTPS in `prod`) |
+| `PULSEOPS_COOKIE_SECURE` | No | `true` (`prod`), `false` (`dev` local template) | Sets `Secure` attribute on refresh cookie; production startup rejects `false` |
 | `PULSEOPS_BOOTSTRAP_ADMIN_EMAIL` | No | *(unset)* | Optional headless first-admin bootstrap email (ignored once any user exists) |
 | `PULSEOPS_BOOTSTRAP_ADMIN_PASSWORD` | No | *(unset)* | Optional headless first-admin password (never logged or persisted in plain text) |
 
@@ -90,6 +90,7 @@ PulseOps AI uses a **profiled Docker Compose** design so users can run the light
 
 > **Startup Modes:**
 > - **Quickstart Demo:** `cp .env.example .env` (set `DB_PASSWORD`, `DB_ROOT_PASSWORD`, and `JWT_SECRET`), run `docker compose up -d` -> opens `/setup` with Demo Mode active.
+> - The `.env.example` profile is for local HTTP development and sets `PULSEOPS_COOKIE_SECURE=false`. For HTTPS production deployments, use the `prod` profile and set it to `true`; Compose defaults this value to `true` when it is not explicitly provided.
 > - **Full Stack:** Enable `PROMETHEUS_ENABLED=true`, `LOKI_ENABLED=true`, optionally `AI_ENABLED=true`, and start with `--profile observability`.
 
 ---

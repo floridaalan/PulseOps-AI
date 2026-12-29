@@ -10,6 +10,7 @@ import com.pulseops.identity.repository.RefreshTokenRepository;
 import com.pulseops.identity.repository.UserRepository;
 import com.pulseops.shared.exception.ConflictException;
 import com.pulseops.shared.exception.ResourceNotFoundException;
+import com.pulseops.workspace.service.WorkspaceService;
 import java.time.Instant;
 import java.util.List;
 import java.util.UUID;
@@ -27,15 +28,18 @@ public class UserManagementService {
     private final UserRepository userRepository;
     private final RefreshTokenRepository refreshTokenRepository;
     private final PasswordEncoder passwordEncoder;
+    private final WorkspaceService workspaceService;
 
     public UserManagementService(
         UserRepository userRepository,
         RefreshTokenRepository refreshTokenRepository,
-        PasswordEncoder passwordEncoder
+        PasswordEncoder passwordEncoder,
+        WorkspaceService workspaceService
     ) {
         this.userRepository = userRepository;
         this.refreshTokenRepository = refreshTokenRepository;
         this.passwordEncoder = passwordEncoder;
+        this.workspaceService = workspaceService;
     }
 
     @Transactional(readOnly = true)
@@ -67,6 +71,8 @@ public class UserManagementService {
 
     @Transactional
     public UserDto updateUser(UUID userId, UpdateUserRequest request) {
+        workspaceService.getSettingsForUpdate();
+
         User user = userRepository.findById(userId)
             .orElseThrow(() -> new ResourceNotFoundException("User not found."));
 

@@ -274,10 +274,12 @@ Stores generated AI or heuristic root-cause analysis reports so results load imm
 
 | Version | File | Description |
 | :--- | :--- | :--- |
-| `V1` | `V1__init_core_schema.sql` | `workspace_settings`, `users`, `refresh_tokens` (InnoDB, `utf8mb4`) |
-| `V2` | `V2__init_observability_schema.sql` | `monitored_services`, `metric_points`, `log_entries` |
-| `V3` | `V3__init_incidents_and_ai_schema.sql` | `incident_key_sequence`, `incidents`, `incident_timeline_events`, `ai_analysis_reports`, `ai_recommendations`, `ai_investigation_steps` |
-| `V4` | `V4__indexes_and_constraints.sql` | Composite query indexes and `workspace_settings` initial singleton row (`setup_completed = 0`) |
+| `V1` | `V1__init_core_schema.sql` | **Implemented:** `workspace_settings`, `users`, `refresh_tokens`, core indexes, and the initial singleton workspace row |
+| `V2` | `V2__init_observability_schema.sql` | **Planned for Phase 3:** `monitored_services`, `metric_points`, `log_entries` |
+| `V3` | `V3__init_incidents_and_ai_schema.sql` | **Planned for Phase 3:** incidents, timelines, and AI analysis tables |
+| `V4` | `V4__indexes_and_constraints.sql` | **Future proposal:** indexes/constraints for later domains; do not recreate the singleton workspace row or duplicate indexes already created by V1 |
+
+Only V1 currently exists in the repository. V2–V4 are roadmap entries, not existing migrations or Phase 2 requirements; validate and revise their contents when their owning domains are implemented.
 
 > **Demo Seed Separation:** Demo records are inserted programmatically by `DemoDataSeeder` (only when `pulseops.demo.enabled=true` and `monitored_services` is empty), never in Flyway migrations, so clean production forks start with zero fake incidents or logs.
 

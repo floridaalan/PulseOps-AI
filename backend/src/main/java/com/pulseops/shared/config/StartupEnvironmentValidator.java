@@ -34,6 +34,13 @@ public class StartupEnvironmentValidator implements ApplicationRunner {
             if (jwtSecret == null || jwtSecret.isBlank() || jwtSecret.startsWith("CHANGE_ME") || jwtSecret.length() < 32) {
                 throw new IllegalStateException("Production profile requires a valid JWT_SECRET (minimum 32 characters).");
             }
+            String databasePassword = environment.getProperty("DB_PASSWORD");
+            if (databasePassword == null || databasePassword.isBlank() || databasePassword.startsWith("CHANGE_ME")) {
+                throw new IllegalStateException("Production profile requires a non-placeholder DB_PASSWORD.");
+            }
+            if (!properties.getAuth().isCookieSecure()) {
+                throw new IllegalStateException("Production profile requires PULSEOPS_COOKIE_SECURE=true.");
+            }
             if (properties.getDemo().isEnabled()) {
                 log.warn("PulseOps AI started in PROD profile with Demo Mode ENABLED. Disable PULSEOPS_DEMO_ENABLED for live workloads.");
             }

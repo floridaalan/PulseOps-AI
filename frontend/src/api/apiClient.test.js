@@ -6,6 +6,7 @@ import {
   getAccessToken,
   refreshSession,
   setAccessToken,
+  subscribeSessionCleared,
 } from './apiClient';
 
 function jsonResponse(body, status = 200) {
@@ -68,6 +69,24 @@ describe('apiClient', () => {
     expect(result).toEqual({ ok: true });
     expect(fetchMock).toHaveBeenCalledTimes(3);
     expect(fetchMock.mock.calls[2][1].headers.get('Authorization')).toBe('Bearer fresh-token');
+  });
+
+  it('clears the session when the retried request is still unauthorized', async () => {
+    setAccessToken('expired-token');
+    const fetchMock = vi
+      .fn()
+      .mockResolvedValueOnce(jsonResponse({ title: 'Unauthorized' }, 401))
+      .mockResolvedValueOnce(jsonResponse({ accessToken: 'fresh-token' }))
+      .mockResolvedValueOnce(jsonResponse({ title: 'Unauthorized' }, 401));
+    const sessionCleared = vi.fn();
+    const unsubscribe = subscribeSessionCleared(sessionCleared);
+    vi.stubGlobal('fetch', fetchMock);
+
+    await expect(apiFetch('/workspace')).rejects.toBeInstanceOf(ApiProblemError);
+
+    expect(getAccessToken()).toBeNull();
+    expect(sessionCleared).toHaveBeenCalledOnce();
+    unsubscribe();
   });
 
   it('does not refresh public authentication endpoints after 401', async () => {

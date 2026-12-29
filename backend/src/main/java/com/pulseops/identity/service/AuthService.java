@@ -110,7 +110,7 @@ public class AuthService {
         }
 
         String tokenHash = jwtService.hashRefreshToken(rawRefreshToken.trim());
-        RefreshToken existing = refreshTokenRepository.findByTokenHash(tokenHash)
+        RefreshToken existing = refreshTokenRepository.findByTokenHashForUpdate(tokenHash)
             .orElseThrow(() -> new UnauthorizedException("Invalid refresh token."));
 
         Instant now = Instant.now();

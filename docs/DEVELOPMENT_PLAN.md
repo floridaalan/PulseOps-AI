@@ -9,7 +9,7 @@
 - Port the exact Stitch Tailwind tokens, Google Fonts (`Wix Madefor Display`, `Instrument Sans`, `Spline Sans Mono`), and `Material Symbols Outlined` from [pulseops_ai_design_system.md](../design/stitch-export/pulseops_ai_design_system.md).
 
 ### Phase 2: Database, Identity & One-Time First-Admin Setup
-- Author Flyway migrations `V1`–`V4` (`DATABASE.md`).
+- Author the `V1` Flyway migration for identity and workspace tables. Migrations `V2`–`V4` in `DATABASE.md` cover later observability and incident domains and are not Phase 2 deliverables.
 - Implement `identity` & `workspace` modules:
   - `GET /api/v1/system/status`
   - `POST /api/v1/setup/admin` (transactional one-time lock)
@@ -18,11 +18,19 @@
   - Admin user & workspace management endpoints (`/api/v1/users`, `/api/v1/workspace`)
 - Build frontend `AuthLayout`, `/setup` wizard, `/login` page (conditional registration tab, OAuth buttons hidden unless configured), and `ProtectedRoute` / JWT refresh interceptor.
 
-**Phase 2 status: Complete (identity backend and frontend authentication)**
+**Phase 2 is functionally verified. Formal sign-off is pending security remediation.** See the [verification report](PHASE_2_VERIFICATION.md).
 - V1 core identity/workspace schema is implemented and covered by integration tests.
 - The backend provides first-admin setup, login, refresh/logout, current-session, registration policy, workspace, and user-management APIs.
 - The frontend provides setup and login/register flows, in-memory access-token handling, refresh-cookie session restoration, protected/public/role routes, a persistent application shell, workspace settings, and user administration.
+- Concurrent refresh rotation and last-active-administrator protection are serialized and covered by regression tests.
+- Production startup rejects missing/placeholder database passwords and insecure refresh-cookie configuration.
 - Frontend Vitest coverage includes API refresh behavior, authentication context, route guards, setup/login, workspace settings, and user provisioning.
+- MySQL 8.4.13 Testcontainers verification passed: Flyway V1 applied and validated, and schema assertions passed. The Testcontainers dependencies are test-scoped at 2.0.5; this version was needed for Docker Engine API compatibility.
+- Flyway emitted a compatibility warning because MySQL 8.4 is newer than its stated supported/tested MySQL version (8.1). V1 execution and schema validation succeeded on MySQL 8.4.13; this runtime result is not a claim of Flyway certification for MySQL 8.4.
+- Maven packaging passed with 19 tests including the MySQL migration test. There were no failures, errors or skips.
+- A clean frontend install, all 20 tests across six files, ESLint and the production build passed with Vitest 4.1.12 and Vite 6.4.6. Earlier Compose validation recorded Actuator health as UP. The checkpoint review did not repeat that smoke test.
+- The production npm audit returned zero findings. The six previously recorded tooling findings were absent. The full audit reported two high-severity development dependency findings involving jsdom and parse5.
+- OSV matched 83 distinct backend advisories across 21 of 126 resolved Maven dependencies. The previous revision had 82 across 20 of 111. The additional match affects test-scoped commons-lang3 3.17.0. Runtime dependencies also require review.
 - Phase 2 implementation does not include Demo Mode, observability views, external integration adapters, or CI/CD workflows.
 
 ### Phase 3: Demo Mode & Core Observability Screens (MVP)
@@ -64,8 +72,8 @@
 | Layer | Tools | Scope |
 | :--- | :--- | :--- |
 | **Unit Tests** | JUnit 5 + Mockito | JWT token lifecycle, RBAC rules, incident state transitions, heuristic AI scoring, metric/log query builders |
-| **Repository & Migration Tests** | Spring Data JPA + **Testcontainers (MySQL 8.4 LTS)** | Flyway `V1`–`V4` clean execution, singleton `workspace_settings` constraint, query indexes |
-| **API & Security Integration Tests** | `MockMvc` / `TestRestTemplate` + Testcontainers | One-time `/setup/admin` lock (`409` on second attempt), registration disabled (`403`), JWT refresh rotation & logout revocation, `VIEWER` vs `ENGINEER` vs `ADMIN` RBAC enforcement |
+| **Repository & Migration Tests** | Spring Data JPA + H2 for routine integration tests; Testcontainers (MySQL 8.4 LTS) for database-specific validation | V1 identity/workspace migration and singleton constraint; later migrations are validated with their respective phases |
+| **API & Security Integration Tests** | `MockMvc` + H2 (MySQL mode); MySQL-specific migration coverage via Testcontainers when Docker is available | One-time `/setup/admin` lock (`409` on second attempt), registration disabled (`403`), JWT refresh rotation & logout revocation, concurrent refresh/admin safety, and RBAC enforcement |
 | **Optional Adapter Tests** | WireMock / MockWebServer | Prometheus PromQL response mapping, Loki LogQL mapping, Spring AI timeout -> heuristic fallback |
 
 ### 3.2 Frontend Testing (JavaScript / React)
@@ -90,13 +98,13 @@
    - Public registration disabled by default (`PULSEOPS_REGISTRATION_ENABLED=false`); when enabled, strictly assigns `VIEWER`.
    - Method-level `@PreAuthorize` checks across all mutation endpoints (`ENGINEER` / `ADMIN`).
 3. **Secret & Input Protection:**
-   - Startup validator fails fast in `prod` if `JWT_SECRET` or `DB_PASSWORD` is missing or weak.
+   - Startup validator fails fast in `prod` if `JWT_SECRET` or `DB_PASSWORD` is missing/placeholder, or if the refresh cookie is not `Secure`.
    - Bean Validation (`@Valid`) on all request DTOs; parameterized JPA/Criteria queries only (no raw string SQL concatenation).
    - Log ingestion strips sensitive headers/keys (`Authorization`, `Cookie`, `password`, `token`); React renders log messages and AI text via safe JSX text escaping (never `dangerouslySetInnerHTML`).
    - AI remediation commands are strictly **display + copy-only**—the backend never executes shell/kubectl/SQL commands suggested by an LLM.
 4. **Network & Container Hardening:**
-   - Non-root user in backend/frontend Dockerfiles; Nginx serves static bundle and proxies `/api` internally.
-   - Strict `CORS_ALLOWED_ORIGINS` in `prod`; Actuator endpoints restricted except `/actuator/health` liveness/readiness.
+   - Backend image runs as a non-root user; frontend container hardening remains in Phase 5. Nginx serves the static bundle and proxies `/api` internally.
+   - Production deployments must explicitly set `CORS_ALLOWED_ORIGINS` to trusted origins; the application default remains `http://localhost:5173` and the startup validator does not require an override. Actuator endpoints are restricted except `/actuator/health` liveness/readiness.
 
 ---
 
